@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:voidfit/app/app.dart';
 import 'package:voidfit/core/database/app_database.dart';
 import 'package:voidfit/core/database/database_providers.dart';
+import 'package:voidfit/features/nutrition/presentation/widgets/macro_meter.dart';
 
 import '../helpers.dart';
 
@@ -124,6 +125,60 @@ void main() {
     final rows = await db.select(db.waterLogs).get();
     expect(rows.single.amountMl, 250);
     expect(find.text('Added 250 ml water'), findsOneWidget);
+  });
+
+  testWidgets('logging a meal fills the meters and the meal list', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final nav = find.byType(NavigationBar);
+    await tester.tap(
+      find.descendant(of: nav, matching: find.text('Nutrition')),
+    );
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('No meals logged today'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Log meal'));
+    await tester.pumpAndSettle();
+
+    // 9 AM defaults to breakfast.
+    expect(find.widgetWithText(TextFormField, 'Breakfast'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Protein'), '30');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Carbs'), '50');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Fat'), '10');
+    await tester.pump();
+    // Calories left empty: estimated as 30*4 + 50*4 + 10*9 = 410.
+    expect(find.text('≈ 410 from macros'), findsOneWidget);
+    await tester.tap(find.text('Save meal'));
+    await tester.pumpAndSettle();
+
+    final row = (await db.select(db.nutritionLogs).get()).single;
+    expect(row.mealName, 'Breakfast');
+    expect(row.calories, 410);
+    expect(row.proteinG, 30);
+    expect(find.text('Logged Breakfast · 410 kcal'), findsOneWidget);
+    expect(find.text('Breakfast  ·  09:00'), findsOneWidget);
+    expect(find.text('410 kcal', findRichText: true), findsWidgets);
+
+    await tester.tap(find.descendant(of: nav, matching: find.text('Home')));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Protein'));
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is MacroMeter && w.label == 'Protein' && w.value == 30,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('empty meal is rejected', (tester) async {
+    await pumpApp(tester);
+    await scrollTo(tester, find.text('Log meal'));
+    await tester.tap(find.text('Log meal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save meal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter calories or at least one macro.'), findsOneWidget);
+    expect(await db.select(db.nutritionLogs).get(), isEmpty);
   });
 
   testWidgets('starting the transformation challenge', (tester) async {
