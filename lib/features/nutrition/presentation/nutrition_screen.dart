@@ -5,12 +5,13 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/constants/enums.dart';
 import '../../../core/widgets/async_value_view.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/vf_card.dart';
 import '../../goals/data/goals_repository.dart';
 import '../data/nutrition_repository.dart';
+import 'log_meal_sheet.dart';
 import 'widgets/macro_meter.dart';
+import 'widgets/meal_list.dart';
 import 'widgets/water_quick_add.dart';
 
 class NutritionScreen extends ConsumerWidget {
@@ -21,6 +22,7 @@ class NutritionScreen extends ConsumerWidget {
     final targets = ref.watch(activeTargetsProvider).value ?? const {};
     return Scaffold(
       appBar: AppBar(title: const Text('Nutrition')),
+
       body: AsyncValueView(
         value: ref.watch(todayNutritionProvider),
         data: (day) => ListView(
@@ -84,14 +86,18 @@ class NutritionScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SectionHeader('Meals'),
-            const VfCard(
-              child: EmptyState(
-                icon: Icons.construction_outlined,
-                title: 'Meal logging is not built yet',
-                message:
-                    'Manual meal entry and history are part of the '
-                    'nutrition build phase. Targets can be set in Profile.',
+            SectionHeader(
+              'Meals',
+              action: TextButton.icon(
+                onPressed: () => showLogMealSheet(context),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add'),
+              ),
+            ),
+            VfCard(
+              child: AsyncValueView(
+                value: ref.watch(todayMealsProvider),
+                data: (meals) => MealList(meals: meals),
               ),
             ),
           ],

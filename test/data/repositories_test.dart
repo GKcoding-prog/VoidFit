@@ -76,6 +76,51 @@ void main() {
     expect((await repo.watchDailyTotals(now).first).waterMl, 250);
   });
 
+  test('meals feed daily totals and can be deleted and restored', () async {
+    final repo = NutritionRepository(db);
+    await repo.addMeal(
+      name: ' Breakfast ',
+      at: now.subtract(const Duration(hours: 4)),
+      calories: 400,
+      proteinG: 30,
+      carbsG: 45,
+      fatG: 10,
+    );
+    final lunchId = await repo.addMeal(
+      name: 'Lunch',
+      description: 'Chicken and rice',
+      at: now,
+      calories: 650,
+      proteinG: 50,
+    );
+    await repo.addMeal(
+      name: 'Late snack',
+      at: now.subtract(const Duration(days: 1)),
+      calories: 300,
+    );
+
+    final meals = await repo.watchMealsForDay(now).first;
+    expect(meals.map((m) => m.mealName), ['Breakfast', 'Lunch']);
+    expect(meals.last.foodDescription, 'Chicken and rice');
+
+    var totals = await repo.watchDailyTotals(now).first;
+    expect(totals.calories, 1050);
+    expect(totals.proteinG, 80);
+    expect(totals.carbsG, 45);
+    expect(totals.fatG, 10);
+    expect(totals.mealCount, 2);
+
+    final lunch = meals.last;
+    await repo.deleteMeal(lunchId);
+    totals = await repo.watchDailyTotals(now).first;
+    expect(totals.proteinG, 30);
+
+    await repo.restoreMeal(lunch);
+    totals = await repo.watchDailyTotals(now).first;
+    expect(totals.proteinG, 80);
+    expect((await repo.watchMealsForDay(now).first).last.id, lunchId);
+  });
+
   test('weight entries are returned oldest first', () async {
     final repo = BodyMetricsRepository(db);
     await repo.logWeight(64.4, now);
