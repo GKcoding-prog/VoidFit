@@ -12,7 +12,10 @@ import '../features/progress/presentation/progress_screen.dart';
 import '../features/workouts/presentation/active/active_workout_screen.dart';
 import '../features/workouts/presentation/history/history_screen.dart';
 import '../features/workouts/presentation/history/session_detail_screen.dart';
+import '../features/workouts/presentation/plans/day_editor_screen.dart';
+import '../features/workouts/presentation/plans/plan_editor_screen.dart';
 import '../features/workouts/presentation/records_screen.dart';
+import '../features/workouts/presentation/train_screen.dart';
 import 'shell/app_shell.dart';
 
 abstract final class Routes {
@@ -25,6 +28,10 @@ abstract final class Routes {
   static const workout = '/workout';
   static const history = '/train/history';
   static const records = '/train/records';
+  static const exercises = '/train/exercises';
+  static String plan(int id) => '/train/plan/$id';
+  static String planDay(int planId, int dayId) =>
+      '/train/plan/$planId/day/$dayId';
   static String session(int id) => '/train/history/$id';
   static String exercise(int id) => '/train/exercise/$id';
 }
@@ -56,8 +63,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.train,
-                builder: (context, state) => const ExerciseLibraryScreen(),
+                builder: (context, state) => const TrainScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'exercises',
+                    builder: (context, state) => const ExerciseLibraryScreen(),
+                  ),
+                  GoRoute(
+                    path: 'plan/:id',
+                    builder: (context, state) => PlanEditorScreen(
+                      planId: int.parse(state.pathParameters['id']!),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'day/:dayId',
+                        builder: (context, state) => DayEditorScreen(
+                          planId: int.parse(state.pathParameters['id']!),
+                          dayId: int.parse(state.pathParameters['dayId']!),
+                        ),
+                      ),
+                    ],
+                  ),
                   GoRoute(
                     path: 'history',
                     builder: (context, state) => const HistoryScreen(),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:voidfit/app/app.dart';
 import 'package:voidfit/core/database/app_database.dart';
 import 'package:voidfit/core/database/database_providers.dart';
+import 'package:voidfit/features/workouts/presentation/active/active_workout_screen.dart';
 
 import '../helpers.dart';
 
@@ -77,7 +78,7 @@ void main() {
     await pumpApp(tester);
     final nav = find.byType(NavigationBar);
     for (final (label, marker) in [
-      ('Train', 'Bodyweight squat'),
+      ('Train', 'Exercise library'),
       ('Progress', 'No weigh-ins yet'),
       ('Nutrition', 'Carbohydrates'),
       ('Profile', 'Primary objective'),
@@ -161,6 +162,8 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Train'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Exercise library'));
+    await tester.pumpAndSettle();
     await scrollTo(
       tester,
       find.widgetWithText(ChoiceChip, 'Calves'),
@@ -174,5 +177,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Calf raise'), findsOneWidget);
     expect(find.text('Pull-up'), findsNothing);
+  });
+
+  testWidgets('build a plan, schedule today, and start it from Home', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Train'));
+    await tester.pumpAndSettle();
+    expect(find.text('No plans yet'), findsOneWidget);
+
+    // Create the plan.
+    await tester.tap(find.text('New plan'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Calisthenics split');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Calisthenics split'), findsOneWidget);
+
+    // Add a day on today's weekday (2026-12-16 is a Wednesday).
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Add day'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Pull');
+    await tester.tap(find.byKey(const Key('weekday-3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pull'), findsOneWidget); // day editor title
+
+    // Add an exercise and set its targets.
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Add exercise'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Pull-up');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pull-up').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('target-sets')), '4');
+    await tester.enterText(find.byKey(const Key('target-min')), '5');
+    await tester.enterText(find.byKey(const Key('target-max')), '8');
+    await tester.enterText(find.byKey(const Key('target-rest')), '90');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 sets · 5–8 reps · 1m 30s rest'), findsOneWidget);
+
+    final entry = await db.select(db.workoutDayExercises).getSingle();
+    expect(entry.targetSets, 4);
+    expect(entry.targetRepsMin, 5);
+    expect(entry.targetRepsMax, 8);
+    expect(entry.restSeconds, 90);
+    final plan = await db.select(db.workoutPlans).getSingle();
+    expect(plan.isActive, isTrue); // first plan becomes active
+
+    // Home shows today's session and starts it directly.
+    final nav = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: nav, matching: find.text('Home')));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('UP NEXT · TODAY'));
+    expect(find.text('Pull'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+    // Drift's stream-backed reads need real async time to complete.
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.byType(ActiveWorkoutScreen), findsOneWidget);
+    final session = await db.select(db.workoutSessions).getSingle();
+    expect(session.name, 'Pull');
+    expect(session.workoutDayId, isNotNull);
+    expect(await db.select(db.exerciseSets).get(), hasLength(4));
   });
 }
