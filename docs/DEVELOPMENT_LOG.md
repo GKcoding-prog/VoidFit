@@ -47,6 +47,14 @@ all editable/clearable), and 16 built-in calisthenics exercises. **No activity h
 - Profile: profile summary, full profile editor with validation, editable/clearable daily targets.
 - Tests: 45 (domain, repository, database constraints, widget/navigation flows).
 
+## Phase 3 (partial) — Progress tab: weight chart & photos
+- Weight trend chart (custom painter, no chart dependency): each weigh-in as a dot, 7-day average as a line,
+  1M / 3M / 1Y / All ranges. The average uses weigh-ins just before the window so the first points aren't skewed.
+- Progress photos: add from camera or gallery (`image_picker`) with a pose (`PhotoView`), copied into
+  app-private `progress_photos/`; the DB stores only the file name. Tagged with the active challenge week.
+  3-column grid, full-screen swipe/zoom viewer, delete (record + file).
+- Not yet run on a physical device; camera flow untested on hardware.
+
 ## Known issues / limitations
 - "Today" is evaluated when a provider is built; if the app stays open across midnight, daily totals refresh on
   the next rebuild/restart. To fix with an app-lifecycle/midnight tick.

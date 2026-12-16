@@ -33,4 +33,33 @@ void main() {
     ], now)!;
     expect(change.change, closeTo(1, 1e-9));
   });
+
+  group('weightTrend', () {
+    test('averages the 7 days ending at each weigh-in', () {
+      final points = weightTrend(
+        [e(20, 70), e(6, 64), e(4, 66), e(2, 68)],
+        WeightRange.all,
+        now,
+      );
+      expect(points.map((p) => p.trendKg), [70, 64, 65, 66]);
+      expect(points.map((p) => p.weightKg), [70, 64, 66, 68]);
+    });
+
+    test('window uses earlier data for its first points', () {
+      final points = weightTrend(
+        [e(33, 60), e(29, 62), e(1, 70)],
+        WeightRange.month,
+        now,
+      );
+      expect(points, hasLength(2));
+      expect(points.first.trendKg, 61);
+      expect(points.last.trendKg, 70);
+    });
+
+    test('drops future entries and handles empty input', () {
+      expect(weightTrend([], WeightRange.year, now), isEmpty);
+      final points = weightTrend([e(1, 64), e(-1, 90)], WeightRange.all, now);
+      expect(points, hasLength(1));
+    });
+  });
 }
