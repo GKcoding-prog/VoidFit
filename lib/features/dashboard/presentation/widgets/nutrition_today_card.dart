@@ -8,6 +8,7 @@ import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/vf_card.dart';
 import '../../../goals/data/goals_repository.dart';
 import '../../../nutrition/data/nutrition_repository.dart';
+import '../../../nutrition/presentation/log_meal_sheet.dart';
 import '../../../nutrition/presentation/widgets/macro_meter.dart';
 import '../../../nutrition/presentation/widgets/water_quick_add.dart';
 
@@ -24,6 +25,13 @@ class NutritionTodayCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MacroMeter(
+              label: 'Calories',
+              value: day.calories,
+              unit: 'kcal',
+              target: targets[GoalType.dailyCalories],
+            ),
+            const SizedBox(height: Gap.lg),
+            MacroMeter(
               label: 'Protein',
               value: day.proteinG,
               unit: 'g',
@@ -39,6 +47,12 @@ class NutritionTodayCard extends ConsumerWidget {
             ),
             const SizedBox(height: Gap.md),
             const WaterQuickAdd(),
+            const SizedBox(height: Gap.sm),
+            FilledButton.tonalIcon(
+              onPressed: () => showLogMealSheet(context),
+              icon: const Icon(Icons.restaurant_outlined, size: 18),
+              label: const Text('Log meal'),
+            ),
           ],
         ),
       ),
