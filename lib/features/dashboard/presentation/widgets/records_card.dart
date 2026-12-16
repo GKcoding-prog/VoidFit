@@ -8,14 +8,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/vf_card.dart';
-import '../../../workouts/domain/personal_records.dart';
+import '../../../workouts/presentation/records_format.dart';
 import '../dashboard_providers.dart';
-
-String formatRecordValue(RecordKind kind, num value) => switch (kind) {
-  RecordKind.bodyweightReps => '${value.round()} reps',
-  RecordKind.addedLoad => '+${formatNumber(value)} kg',
-  RecordKind.duration => formatSeconds(value.round()),
-};
 
 class RecordsCard extends ConsumerWidget {
   const RecordsCard({super.key});

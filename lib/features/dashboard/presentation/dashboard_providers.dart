@@ -11,6 +11,7 @@ import '../../transformation/data/challenge_repository.dart';
 import '../../transformation/domain/challenge_progress.dart';
 import '../../workouts/data/workout_stats_repository.dart';
 import '../../workouts/domain/personal_records.dart';
+import '../../workouts/domain/session_models.dart';
 import '../../workouts/domain/training_stats.dart';
 
 class WeightOverview {

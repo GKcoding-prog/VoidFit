@@ -48,6 +48,9 @@ class Exercises extends Table {
   TextColumn get instructions => text().withDefault(const Constant(''))();
   TextColumn get imagePath => text().nullable()();
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
+
+  /// Hidden from pickers but kept because history references it (v2).
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
 }
 
@@ -132,6 +135,10 @@ class ExerciseLogs extends Table {
   IntColumn get exerciseId =>
       integer().references(Exercises, #id, onDelete: KeyAction.restrict)();
   IntColumn get exerciseOrder => integer()();
+
+  /// Whether set loads are added weight or assistance (v2).
+  TextColumn get loadMode =>
+      textEnum<LoadMode>().withDefault(Constant(LoadMode.bodyweight.name))();
   TextColumn get notes => text().withDefault(const Constant(''))();
 }
 

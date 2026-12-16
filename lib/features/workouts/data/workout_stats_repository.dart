@@ -4,30 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../domain/personal_records.dart';
+import '../domain/session_models.dart';
 import '../domain/training_stats.dart';
-
-/// Summary of a finished workout session.
-class SessionSummary {
-  const SessionSummary({
-    required this.id,
-    required this.name,
-    required this.startedAt,
-    required this.completedAt,
-    required this.duration,
-    required this.exerciseCount,
-    required this.completedSets,
-    required this.totalReps,
-  });
-
-  final int id;
-  final String name;
-  final DateTime startedAt;
-  final DateTime completedAt;
-  final Duration duration;
-  final int exerciseCount;
-  final int completedSets;
-  final int totalReps;
-}
 
 /// Read-only queries that power workout statistics.
 class WorkoutStatsRepository {
@@ -46,8 +24,8 @@ class WorkoutStatsRepository {
     );
   }
 
-  /// The most recently completed session with aggregate set statistics.
-  Stream<SessionSummary?> watchLatestCompletedSession() {
+  /// Finished sessions, newest first, with aggregate set statistics.
+  Stream<List<SessionSummary>> watchSessionSummaries({int? limit}) {
     return _db
         .customSelect(
           'SELECT s.id, s.name, s.started_at, s.completed_at, s.duration_seconds, '
@@ -57,29 +35,37 @@ class WorkoutStatsRepository {
           '  (SELECT COALESCE(SUM(es.repetitions), 0) FROM exercise_sets es JOIN exercise_logs l ON es.exercise_log_id = l.id '
           '     WHERE l.workout_session_id = s.id AND es.completed = 1) AS total_reps '
           'FROM workout_sessions s WHERE s.completed_at IS NOT NULL '
-          'ORDER BY s.completed_at DESC LIMIT 1',
+          'ORDER BY s.completed_at DESC${limit != null ? ' LIMIT $limit' : ''}',
           readsFrom: {_db.workoutSessions, _db.exerciseLogs, _db.exerciseSets},
         )
-        .watchSingleOrNull()
-        .map((row) {
-          if (row == null) return null;
-          final started = row.read<DateTime>('started_at');
-          final completed = row.read<DateTime>('completed_at');
-          final seconds = row.readNullable<int>('duration_seconds');
-          return SessionSummary(
-            id: row.read<int>('id'),
-            name: row.read<String>('name'),
-            startedAt: started,
-            completedAt: completed,
-            duration: seconds != null
-                ? Duration(seconds: seconds)
-                : completed.difference(started),
-            exerciseCount: row.read<int>('exercise_count'),
-            completedSets: row.read<int>('completed_sets'),
-            totalReps: row.read<int>('total_reps'),
-          );
-        });
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              () {
+                final started = row.read<DateTime>('started_at');
+                final completed = row.read<DateTime>('completed_at');
+                final seconds = row.readNullable<int>('duration_seconds');
+                return SessionSummary(
+                  id: row.read<int>('id'),
+                  name: row.read<String>('name'),
+                  startedAt: started,
+                  completedAt: completed,
+                  duration: seconds != null
+                      ? Duration(seconds: seconds)
+                      : completed.difference(started),
+                  exerciseCount: row.read<int>('exercise_count'),
+                  completedSets: row.read<int>('completed_sets'),
+                  totalReps: row.read<int>('total_reps'),
+                );
+              }(),
+          ],
+        );
   }
+
+  /// The most recently completed session.
+  Stream<SessionSummary?> watchLatestCompletedSession() =>
+      watchSessionSummaries(limit: 1).map((l) => l.isEmpty ? null : l.first);
 
   /// Weekday-scheduled days of the active plan (if any).
   Stream<List<ScheduledDay>> watchActiveSchedule() {

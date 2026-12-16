@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../constants/enums.dart';
+import 'app_database.steps.dart';
 import 'seed/exercise_seed.dart';
 import 'tables.dart';
 
@@ -40,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   static const int profileRowId = 1;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -48,9 +49,21 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _seed();
     },
-    // Future schema changes: bump schemaVersion and add a step here, e.g.
-    // `if (from < 2) await m.addColumn(...)`. Never drop user data silently.
-    onUpgrade: (m, from, to) async {},
+    // Each schema version gets an explicit, tested step (see drift_schemas/
+    // and test/drift/). Never drop user data silently.
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.addColumn(schema.exercises, schema.exercises.isArchived);
+        await m.addColumn(schema.exerciseLogs, schema.exerciseLogs.loadMode);
+        // Infer the load mode of existing logs from their recorded sets.
+        await customStatement(
+          "UPDATE exercise_logs SET load_mode = CASE "
+          "WHEN EXISTS (SELECT 1 FROM exercise_sets s WHERE s.exercise_log_id = exercise_logs.id AND s.assistance_weight_kg > 0) THEN 'assisted' "
+          "WHEN EXISTS (SELECT 1 FROM exercise_sets s WHERE s.exercise_log_id = exercise_logs.id AND s.added_weight_kg > 0) THEN 'weighted' "
+          "ELSE 'bodyweight' END",
+        );
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

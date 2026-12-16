@@ -9,6 +9,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/parsing.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/enum_dropdown.dart';
 import '../../../core/widgets/section_header.dart';
 import '../data/profile_repository.dart';
 
@@ -189,7 +190,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             ],
           ),
           const SectionHeader('Training'),
-          _EnumDropdown<ExperienceLevel>(
+          EnumDropdown<ExperienceLevel>(
             label: 'Experience',
             value: _experience,
             values: ExperienceLevel.values,
@@ -197,7 +198,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onChanged: (v) => setState(() => _experience = v!),
           ),
           const SizedBox(height: Gap.md),
-          _EnumDropdown<TrainingObjective>(
+          EnumDropdown<TrainingObjective>(
             label: 'Primary objective',
             value: _primary,
             values: TrainingObjective.values,
@@ -205,7 +206,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onChanged: (v) => setState(() => _primary = v!),
           ),
           const SizedBox(height: Gap.md),
-          _EnumDropdown<TrainingObjective?>(
+          EnumDropdown<TrainingObjective?>(
             label: 'Secondary objective',
             value: _secondary,
             values: [null, ...TrainingObjective.values],
@@ -213,7 +214,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onChanged: (v) => setState(() => _secondary = v),
           ),
           const SizedBox(height: Gap.md),
-          _EnumDropdown<MuscleGroup?>(
+          EnumDropdown<MuscleGroup?>(
             label: 'Priority muscle group',
             value: _priority,
             values: [null, ...MuscleGroup.values],
@@ -221,7 +222,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onChanged: (v) => setState(() => _priority = v),
           ),
           const SizedBox(height: Gap.md),
-          _EnumDropdown<TrainingApproach>(
+          EnumDropdown<TrainingApproach>(
             label: 'Training approach',
             value: _approach,
             values: TrainingApproach.values,
@@ -266,39 +267,6 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _EnumDropdown<T> extends StatelessWidget {
-  const _EnumDropdown({
-    required this.label,
-    required this.value,
-    required this.values,
-    required this.itemLabel,
-    required this.onChanged,
-  });
-
-  final String label;
-  final T value;
-  final List<T> values;
-  final String Function(T) itemLabel;
-  final ValueChanged<T?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<T>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: label),
-      items: [
-        for (final v in values)
-          DropdownMenuItem(
-            value: v,
-            child: Text(itemLabel(v), overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: onChanged,
     );
   }
 }

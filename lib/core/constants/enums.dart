@@ -70,6 +70,17 @@ enum TrackingType {
   final String label;
 }
 
+/// How external load is applied to a logged exercise. Determines whether a
+/// set's load value is added weight or assistance (e.g. band / machine).
+enum LoadMode {
+  bodyweight('Bodyweight'),
+  weighted('Weighted'),
+  assisted('Assisted');
+
+  const LoadMode(this.label);
+  final String label;
+}
+
 enum ExperienceLevel {
   beginner('Beginner'),
   intermediate('Intermediate'),

@@ -119,3 +119,52 @@ List<PersonalRecord> detectPersonalRecords(List<SetPerformance> sets) {
   }
   return records.reversed.toList();
 }
+
+/// The best value ever recorded for an (exercise, kind) pair.
+class ExerciseBest {
+  const ExerciseBest({
+    required this.exerciseId,
+    required this.exerciseName,
+    required this.kind,
+    required this.value,
+    required this.achievedAt,
+  });
+
+  final int exerciseId;
+  final String exerciseName;
+  final RecordKind kind;
+  final num value;
+
+  /// When the best was first reached.
+  final DateTime achievedAt;
+}
+
+/// All-time bests, sorted by exercise name then kind. Unlike
+/// [detectPersonalRecords] this includes first-session baselines.
+List<ExerciseBest> allTimeBests(List<SetPerformance> sets) {
+  final bests = <(int, RecordKind), ExerciseBest>{};
+  for (final s in sets) {
+    final m = _measure(s);
+    if (m == null) continue;
+    final key = (s.exerciseId, m.kind);
+    final current = bests[key];
+    if (current == null ||
+        m.value > current.value ||
+        (m.value == current.value &&
+            s.performedAt.isBefore(current.achievedAt))) {
+      bests[key] = ExerciseBest(
+        exerciseId: s.exerciseId,
+        exerciseName: s.exerciseName,
+        kind: m.kind,
+        value: m.value,
+        achievedAt: s.performedAt,
+      );
+    }
+  }
+  return bests.values.toList()..sort((a, b) {
+    final byName = a.exerciseName.toLowerCase().compareTo(
+      b.exerciseName.toLowerCase(),
+    );
+    return byName != 0 ? byName : a.kind.index.compareTo(b.kind.index);
+  });
+}

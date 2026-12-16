@@ -3,11 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/exercises/presentation/exercise_detail_screen.dart';
 import '../features/exercises/presentation/exercise_library_screen.dart';
 import '../features/nutrition/presentation/nutrition_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
+import '../features/workouts/presentation/active/active_workout_screen.dart';
+import '../features/workouts/presentation/history/history_screen.dart';
+import '../features/workouts/presentation/history/session_detail_screen.dart';
+import '../features/workouts/presentation/records_screen.dart';
 import 'shell/app_shell.dart';
 
 abstract final class Routes {
@@ -17,6 +22,11 @@ abstract final class Routes {
   static const nutrition = '/nutrition';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
+  static const workout = '/workout';
+  static const history = '/train/history';
+  static const records = '/train/records';
+  static String session(int id) => '/train/history/$id';
+  static String exercise(int id) => '/train/exercise/$id';
 }
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -26,6 +36,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootKey,
     initialLocation: Routes.home,
     routes: [
+      GoRoute(
+        path: Routes.workout,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const ActiveWorkoutScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -42,6 +57,30 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: Routes.train,
                 builder: (context, state) => const ExerciseLibraryScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'history',
+                    builder: (context, state) => const HistoryScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => SessionDetailScreen(
+                          sessionId: int.parse(state.pathParameters['id']!),
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'records',
+                    builder: (context, state) => const RecordsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'exercise/:id',
+                    builder: (context, state) => ExerciseDetailScreen(
+                      exerciseId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

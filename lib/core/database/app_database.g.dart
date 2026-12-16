@@ -1131,6 +1131,21 @@ class $ExercisesTable extends Exercises
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isArchivedMeta = const VerificationMeta(
+    'isArchived',
+  );
+  @override
+  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
+    'is_archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1154,6 +1169,7 @@ class $ExercisesTable extends Exercises
     instructions,
     imagePath,
     isCustom,
+    isArchived,
     createdAt,
   ];
   @override
@@ -1198,6 +1214,12 @@ class $ExercisesTable extends Exercises
       context.handle(
         _isCustomMeta,
         isCustom.isAcceptableOrUnknown(data['is_custom']!, _isCustomMeta),
+      );
+    }
+    if (data.containsKey('is_archived')) {
+      context.handle(
+        _isArchivedMeta,
+        isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -1267,6 +1289,10 @@ class $ExercisesTable extends Exercises
         DriftSqlType.bool,
         data['${effectivePrefix}is_custom'],
       )!,
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_archived'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1308,6 +1334,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   final String instructions;
   final String? imagePath;
   final bool isCustom;
+
+  /// Hidden from pickers but kept because history references it (v2).
+  final bool isArchived;
   final DateTime createdAt;
   const Exercise({
     required this.id,
@@ -1320,6 +1349,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     required this.instructions,
     this.imagePath,
     required this.isCustom,
+    required this.isArchived,
     required this.createdAt,
   });
   @override
@@ -1357,6 +1387,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       map['image_path'] = Variable<String>(imagePath);
     }
     map['is_custom'] = Variable<bool>(isCustom);
+    map['is_archived'] = Variable<bool>(isArchived);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1375,6 +1406,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ? const Value.absent()
           : Value(imagePath),
       isCustom: Value(isCustom),
+      isArchived: Value(isArchived),
       createdAt: Value(createdAt),
     );
   }
@@ -1405,6 +1437,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       instructions: serializer.fromJson<String>(json['instructions']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
+      isArchived: serializer.fromJson<bool>(json['isArchived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1432,6 +1465,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'instructions': serializer.toJson<String>(instructions),
       'imagePath': serializer.toJson<String?>(imagePath),
       'isCustom': serializer.toJson<bool>(isCustom),
+      'isArchived': serializer.toJson<bool>(isArchived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1447,6 +1481,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     String? instructions,
     Value<String?> imagePath = const Value.absent(),
     bool? isCustom,
+    bool? isArchived,
     DateTime? createdAt,
   }) => Exercise(
     id: id ?? this.id,
@@ -1459,6 +1494,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     instructions: instructions ?? this.instructions,
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
     isCustom: isCustom ?? this.isCustom,
+    isArchived: isArchived ?? this.isArchived,
     createdAt: createdAt ?? this.createdAt,
   );
   Exercise copyWithCompanion(ExercisesCompanion data) {
@@ -1481,6 +1517,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           : this.instructions,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1498,6 +1537,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('instructions: $instructions, ')
           ..write('imagePath: $imagePath, ')
           ..write('isCustom: $isCustom, ')
+          ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1515,6 +1555,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     instructions,
     imagePath,
     isCustom,
+    isArchived,
     createdAt,
   );
   @override
@@ -1531,6 +1572,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.instructions == this.instructions &&
           other.imagePath == this.imagePath &&
           other.isCustom == this.isCustom &&
+          other.isArchived == this.isArchived &&
           other.createdAt == this.createdAt);
 }
 
@@ -1545,6 +1587,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<String> instructions;
   final Value<String?> imagePath;
   final Value<bool> isCustom;
+  final Value<bool> isArchived;
   final Value<DateTime> createdAt;
   const ExercisesCompanion({
     this.id = const Value.absent(),
@@ -1557,6 +1600,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.instructions = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.isCustom = const Value.absent(),
+    this.isArchived = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   ExercisesCompanion.insert({
@@ -1570,6 +1614,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.instructions = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.isCustom = const Value.absent(),
+    this.isArchived = const Value.absent(),
     required DateTime createdAt,
   }) : name = Value(name),
        primaryMuscle = Value(primaryMuscle),
@@ -1588,6 +1633,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<String>? instructions,
     Expression<String>? imagePath,
     Expression<bool>? isCustom,
+    Expression<bool>? isArchived,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1601,6 +1647,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (instructions != null) 'instructions': instructions,
       if (imagePath != null) 'image_path': imagePath,
       if (isCustom != null) 'is_custom': isCustom,
+      if (isArchived != null) 'is_archived': isArchived,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1616,6 +1663,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<String>? instructions,
     Value<String?>? imagePath,
     Value<bool>? isCustom,
+    Value<bool>? isArchived,
     Value<DateTime>? createdAt,
   }) {
     return ExercisesCompanion(
@@ -1629,6 +1677,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       instructions: instructions ?? this.instructions,
       imagePath: imagePath ?? this.imagePath,
       isCustom: isCustom ?? this.isCustom,
+      isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1676,6 +1725,9 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<bool>(isArchived.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1695,6 +1747,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('instructions: $instructions, ')
           ..write('imagePath: $imagePath, ')
           ..write('isCustom: $isCustom, ')
+          ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3965,6 +4018,16 @@ class $ExerciseLogsTable extends ExerciseLogs
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<LoadMode, String> loadMode =
+      GeneratedColumn<String>(
+        'load_mode',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(LoadMode.bodyweight.name),
+      ).withConverter<LoadMode>($ExerciseLogsTable.$converterloadMode);
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -3981,6 +4044,7 @@ class $ExerciseLogsTable extends ExerciseLogs
     workoutSessionId,
     exerciseId,
     exerciseOrder,
+    loadMode,
     notes,
   ];
   @override
@@ -4059,6 +4123,12 @@ class $ExerciseLogsTable extends ExerciseLogs
         DriftSqlType.int,
         data['${effectivePrefix}exercise_order'],
       )!,
+      loadMode: $ExerciseLogsTable.$converterloadMode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}load_mode'],
+        )!,
+      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -4070,6 +4140,9 @@ class $ExerciseLogsTable extends ExerciseLogs
   $ExerciseLogsTable createAlias(String alias) {
     return $ExerciseLogsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<LoadMode, String, String> $converterloadMode =
+      const EnumNameConverter<LoadMode>(LoadMode.values);
 }
 
 class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
@@ -4077,12 +4150,16 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
   final int workoutSessionId;
   final int exerciseId;
   final int exerciseOrder;
+
+  /// Whether set loads are added weight or assistance (v2).
+  final LoadMode loadMode;
   final String notes;
   const ExerciseLog({
     required this.id,
     required this.workoutSessionId,
     required this.exerciseId,
     required this.exerciseOrder,
+    required this.loadMode,
     required this.notes,
   });
   @override
@@ -4092,6 +4169,11 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
     map['workout_session_id'] = Variable<int>(workoutSessionId);
     map['exercise_id'] = Variable<int>(exerciseId);
     map['exercise_order'] = Variable<int>(exerciseOrder);
+    {
+      map['load_mode'] = Variable<String>(
+        $ExerciseLogsTable.$converterloadMode.toSql(loadMode),
+      );
+    }
     map['notes'] = Variable<String>(notes);
     return map;
   }
@@ -4102,6 +4184,7 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
       workoutSessionId: Value(workoutSessionId),
       exerciseId: Value(exerciseId),
       exerciseOrder: Value(exerciseOrder),
+      loadMode: Value(loadMode),
       notes: Value(notes),
     );
   }
@@ -4116,6 +4199,9 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
       workoutSessionId: serializer.fromJson<int>(json['workoutSessionId']),
       exerciseId: serializer.fromJson<int>(json['exerciseId']),
       exerciseOrder: serializer.fromJson<int>(json['exerciseOrder']),
+      loadMode: $ExerciseLogsTable.$converterloadMode.fromJson(
+        serializer.fromJson<String>(json['loadMode']),
+      ),
       notes: serializer.fromJson<String>(json['notes']),
     );
   }
@@ -4127,6 +4213,9 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
       'workoutSessionId': serializer.toJson<int>(workoutSessionId),
       'exerciseId': serializer.toJson<int>(exerciseId),
       'exerciseOrder': serializer.toJson<int>(exerciseOrder),
+      'loadMode': serializer.toJson<String>(
+        $ExerciseLogsTable.$converterloadMode.toJson(loadMode),
+      ),
       'notes': serializer.toJson<String>(notes),
     };
   }
@@ -4136,12 +4225,14 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
     int? workoutSessionId,
     int? exerciseId,
     int? exerciseOrder,
+    LoadMode? loadMode,
     String? notes,
   }) => ExerciseLog(
     id: id ?? this.id,
     workoutSessionId: workoutSessionId ?? this.workoutSessionId,
     exerciseId: exerciseId ?? this.exerciseId,
     exerciseOrder: exerciseOrder ?? this.exerciseOrder,
+    loadMode: loadMode ?? this.loadMode,
     notes: notes ?? this.notes,
   );
   ExerciseLog copyWithCompanion(ExerciseLogsCompanion data) {
@@ -4156,6 +4247,7 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
       exerciseOrder: data.exerciseOrder.present
           ? data.exerciseOrder.value
           : this.exerciseOrder,
+      loadMode: data.loadMode.present ? data.loadMode.value : this.loadMode,
       notes: data.notes.present ? data.notes.value : this.notes,
     );
   }
@@ -4167,14 +4259,21 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
           ..write('workoutSessionId: $workoutSessionId, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('exerciseOrder: $exerciseOrder, ')
+          ..write('loadMode: $loadMode, ')
           ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, workoutSessionId, exerciseId, exerciseOrder, notes);
+  int get hashCode => Object.hash(
+    id,
+    workoutSessionId,
+    exerciseId,
+    exerciseOrder,
+    loadMode,
+    notes,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4183,6 +4282,7 @@ class ExerciseLog extends DataClass implements Insertable<ExerciseLog> {
           other.workoutSessionId == this.workoutSessionId &&
           other.exerciseId == this.exerciseId &&
           other.exerciseOrder == this.exerciseOrder &&
+          other.loadMode == this.loadMode &&
           other.notes == this.notes);
 }
 
@@ -4191,12 +4291,14 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
   final Value<int> workoutSessionId;
   final Value<int> exerciseId;
   final Value<int> exerciseOrder;
+  final Value<LoadMode> loadMode;
   final Value<String> notes;
   const ExerciseLogsCompanion({
     this.id = const Value.absent(),
     this.workoutSessionId = const Value.absent(),
     this.exerciseId = const Value.absent(),
     this.exerciseOrder = const Value.absent(),
+    this.loadMode = const Value.absent(),
     this.notes = const Value.absent(),
   });
   ExerciseLogsCompanion.insert({
@@ -4204,6 +4306,7 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
     required int workoutSessionId,
     required int exerciseId,
     required int exerciseOrder,
+    this.loadMode = const Value.absent(),
     this.notes = const Value.absent(),
   }) : workoutSessionId = Value(workoutSessionId),
        exerciseId = Value(exerciseId),
@@ -4213,6 +4316,7 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
     Expression<int>? workoutSessionId,
     Expression<int>? exerciseId,
     Expression<int>? exerciseOrder,
+    Expression<String>? loadMode,
     Expression<String>? notes,
   }) {
     return RawValuesInsertable({
@@ -4220,6 +4324,7 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
       if (workoutSessionId != null) 'workout_session_id': workoutSessionId,
       if (exerciseId != null) 'exercise_id': exerciseId,
       if (exerciseOrder != null) 'exercise_order': exerciseOrder,
+      if (loadMode != null) 'load_mode': loadMode,
       if (notes != null) 'notes': notes,
     });
   }
@@ -4229,6 +4334,7 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
     Value<int>? workoutSessionId,
     Value<int>? exerciseId,
     Value<int>? exerciseOrder,
+    Value<LoadMode>? loadMode,
     Value<String>? notes,
   }) {
     return ExerciseLogsCompanion(
@@ -4236,6 +4342,7 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
       workoutSessionId: workoutSessionId ?? this.workoutSessionId,
       exerciseId: exerciseId ?? this.exerciseId,
       exerciseOrder: exerciseOrder ?? this.exerciseOrder,
+      loadMode: loadMode ?? this.loadMode,
       notes: notes ?? this.notes,
     );
   }
@@ -4255,6 +4362,11 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
     if (exerciseOrder.present) {
       map['exercise_order'] = Variable<int>(exerciseOrder.value);
     }
+    if (loadMode.present) {
+      map['load_mode'] = Variable<String>(
+        $ExerciseLogsTable.$converterloadMode.toSql(loadMode.value),
+      );
+    }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
@@ -4268,6 +4380,7 @@ class ExerciseLogsCompanion extends UpdateCompanion<ExerciseLog> {
           ..write('workoutSessionId: $workoutSessionId, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('exerciseOrder: $exerciseOrder, ')
+          ..write('loadMode: $loadMode, ')
           ..write('notes: $notes')
           ..write(')'))
         .toString();
@@ -8705,6 +8818,7 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<String> instructions,
   Value<String?> imagePath,
   Value<bool> isCustom,
+  Value<bool> isArchived,
   required DateTime createdAt,
 });
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
@@ -8718,6 +8832,7 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<String> instructions,
   Value<String?> imagePath,
   Value<bool> isCustom,
+  Value<bool> isArchived,
   Value<DateTime> createdAt,
 });
 
@@ -8854,6 +8969,11 @@ class $$ExercisesTableFilterComposer
 
   ColumnFilters<bool> get isCustom => $composableBuilder(
     column: $table.isCustom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8999,6 +9119,11 @@ class $$ExercisesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9054,6 +9179,11 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<bool> get isCustom =>
       $composableBuilder(column: $table.isCustom, builder: (column) => column);
+
+  GeneratedColumn<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -9179,6 +9309,7 @@ class $$ExercisesTableTableManager
                 Value<String> instructions = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ExercisesCompanion(
                 id: id,
@@ -9191,6 +9322,7 @@ class $$ExercisesTableTableManager
                 instructions: instructions,
                 imagePath: imagePath,
                 isCustom: isCustom,
+                isArchived: isArchived,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -9205,6 +9337,7 @@ class $$ExercisesTableTableManager
                 Value<String> instructions = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
                 required DateTime createdAt,
               }) => ExercisesCompanion.insert(
                 id: id,
@@ -9217,6 +9350,7 @@ class $$ExercisesTableTableManager
                 instructions: instructions,
                 imagePath: imagePath,
                 isCustom: isCustom,
+                isArchived: isArchived,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -11635,6 +11769,7 @@ typedef $$ExerciseLogsTableCreateCompanionBuilder =
       required int workoutSessionId,
       required int exerciseId,
       required int exerciseOrder,
+      Value<LoadMode> loadMode,
       Value<String> notes,
     });
 typedef $$ExerciseLogsTableUpdateCompanionBuilder =
@@ -11643,6 +11778,7 @@ typedef $$ExerciseLogsTableUpdateCompanionBuilder =
       Value<int> workoutSessionId,
       Value<int> exerciseId,
       Value<int> exerciseOrder,
+      Value<LoadMode> loadMode,
       Value<String> notes,
     });
 
@@ -11722,6 +11858,12 @@ class $$ExerciseLogsTableFilterComposer
     column: $table.exerciseOrder,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<LoadMode, LoadMode, String> get loadMode =>
+      $composableBuilder(
+        column: $table.loadMode,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
@@ -11819,6 +11961,11 @@ class $$ExerciseLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get loadMode => $composableBuilder(
+    column: $table.loadMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notes => $composableBuilder(
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
@@ -11887,6 +12034,9 @@ class $$ExerciseLogsTableAnnotationComposer
     column: $table.exerciseOrder,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<LoadMode, String> get loadMode =>
+      $composableBuilder(column: $table.loadMode, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -11999,12 +12149,14 @@ class $$ExerciseLogsTableTableManager
                 Value<int> workoutSessionId = const Value.absent(),
                 Value<int> exerciseId = const Value.absent(),
                 Value<int> exerciseOrder = const Value.absent(),
+                Value<LoadMode> loadMode = const Value.absent(),
                 Value<String> notes = const Value.absent(),
               }) => ExerciseLogsCompanion(
                 id: id,
                 workoutSessionId: workoutSessionId,
                 exerciseId: exerciseId,
                 exerciseOrder: exerciseOrder,
+                loadMode: loadMode,
                 notes: notes,
               ),
           createCompanionCallback:
@@ -12013,12 +12165,14 @@ class $$ExerciseLogsTableTableManager
                 required int workoutSessionId,
                 required int exerciseId,
                 required int exerciseOrder,
+                Value<LoadMode> loadMode = const Value.absent(),
                 Value<String> notes = const Value.absent(),
               }) => ExerciseLogsCompanion.insert(
                 id: id,
                 workoutSessionId: workoutSessionId,
                 exerciseId: exerciseId,
                 exerciseOrder: exerciseOrder,
+                loadMode: loadMode,
                 notes: notes,
               ),
           withReferenceMapper: (p0) => p0
