@@ -47,10 +47,18 @@ all editable/clearable), and 16 built-in calisthenics exercises. **No activity h
 - Profile: profile summary, full profile editor with validation, editable/clearable daily targets.
 - Tests: 45 (domain, repository, database constraints, widget/navigation flows).
 
+## Phase 2 — Workout plan builder (2026-12-16)
+- Train tab is now a hub: Start Workout, workout plans list, links to exercise library, history and records.
+- Plan editor (`/train/plan/:id`): active toggle, description, length, Mon–Sun week strip, days with reorder.
+- Day editor (`/train/plan/:id/day/:dayId`): weekday picker, exercises with target sets, rep/hold range and rest
+  (bottom sheet opens right after adding an exercise), reorder and remove.
+- Home: Start Workout opens the start sheet (today's plan day first); Up next card has a Start button when the
+  session is today, and an empty-state link to plan the week.
+- Test: end-to-end widget test builds a plan, schedules today, and starts it from Home.
+
 ## Known issues / limitations
 - "Today" is evaluated when a provider is built; if the app stays open across midnight, daily totals refresh on
   the next rebuild/restart. To fix with an app-lifecycle/midnight tick.
-- Start Workout currently opens the Train tab (workout logging is Phase 2).
 - Not yet run on a physical device (none connected during Phase 1); debug APK builds successfully.
 - Release build still uses the debug signing config (Phase 6).
 
