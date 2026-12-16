@@ -5,6 +5,7 @@ import 'package:voidfit/app/app.dart';
 import 'package:voidfit/core/database/app_database.dart';
 import 'package:voidfit/core/database/database_providers.dart';
 import 'package:voidfit/features/nutrition/presentation/widgets/macro_meter.dart';
+import 'package:voidfit/features/progress/data/body_metrics_repository.dart';
 import 'package:voidfit/features/workouts/presentation/active/active_workout_screen.dart';
 
 import '../helpers.dart';
@@ -104,6 +105,33 @@ void main() {
     expect(find.text('65.2 kg', findRichText: true), findsOneWidget);
     final rows = await db.select(db.bodyMetrics).get();
     expect(rows.single.weightKg, 65.2);
+  });
+
+  testWidgets('progress tab charts weigh-ins and offers photos', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final repo = BodyMetricsRepository(db);
+    for (final (days, kg) in [(20, 66.0), (10, 65.0), (2, 64.0)]) {
+      await repo.logWeight(kg, now.subtract(Duration(days: days)));
+    }
+    final nav = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: nav, matching: find.text('Progress')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('WEIGHT TREND'), findsOneWidget);
+    expect(find.text('7-day average'), findsOneWidget);
+    expect(find.text('−2 kg'), findsOneWidget);
+
+    await tester.tap(find.text('1M'));
+    await tester.pumpAndSettle();
+    expect(find.text('7-day average'), findsOneWidget);
+
+    await scrollTo(tester, find.text('No photos yet'));
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add progress photo'), findsOneWidget);
+    expect(find.text('Side relaxed'), findsOneWidget);
   });
 
   testWidgets('invalid weight is rejected', (tester) async {
