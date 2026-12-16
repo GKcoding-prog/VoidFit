@@ -1,14 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/progress_indicators.dart';
 import '../../../../core/widgets/stat_value.dart';
 import '../../../../core/widgets/vf_card.dart';
+import '../../../workouts/presentation/start_workout.dart';
 import '../dashboard_providers.dart';
 
 /// Hero card: weekly completion, streak and the primary Start Workout action.
@@ -93,7 +92,7 @@ class TrainingWeekCard extends ConsumerWidget {
           ),
           const SizedBox(height: Gap.xl),
           FilledButton.icon(
-            onPressed: () => context.go(Routes.train),
+            onPressed: () => startWorkoutFlow(context, ref),
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text('Start Workout'),
           ),

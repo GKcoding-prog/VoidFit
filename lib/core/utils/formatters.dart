@@ -58,3 +58,6 @@ String weekdayName(int isoWeekday) => const [
   'Saturday',
   'Sunday',
 ][isoWeekday - 1];
+
+/// "1 exercise", "3 exercises".
+String pluralExercises(int n) => n == 1 ? '1 exercise' : '$n exercises';

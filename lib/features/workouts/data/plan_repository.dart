@@ -48,6 +48,9 @@ class PlanRepository {
         .asyncMap((_) => _loadPlan(planId));
   }
 
+  /// One-off read of a plan with its days and exercises.
+  Future<PlanDetail?> getPlan(int planId) => _loadPlan(planId);
+
   Future<PlanDetail?> _loadPlan(int planId) async {
     final plan = await (_db.select(
       _db.workoutPlans,

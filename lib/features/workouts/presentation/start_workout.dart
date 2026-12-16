@@ -12,7 +12,12 @@ import '../data/session_repository.dart';
 import '../domain/session_models.dart';
 
 /// Resumes the in-progress workout, or lets the user pick how to start one.
-Future<void> startWorkoutFlow(BuildContext context, WidgetRef ref) async {
+/// With [dayId], that plan day is started directly without the picker.
+Future<void> startWorkoutFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  int? dayId,
+}) async {
   final repo = ref.read(sessionRepositoryProvider);
   final active = await repo.getActiveSessionId();
   if (!context.mounted) return;
@@ -20,11 +25,14 @@ Future<void> startWorkoutFlow(BuildContext context, WidgetRef ref) async {
     await context.push(Routes.workout);
     return;
   }
-  final choice = await showModalBottomSheet<_StartChoice>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => const _StartWorkoutSheet(),
-  );
+  final choice = dayId != null
+      ? _StartChoice(dayId)
+      : await showModalBottomSheet<_StartChoice>(
+          context: context,
+          isScrollControlled: true,
+          useRootNavigator: true,
+          builder: (_) => const _StartWorkoutSheet(),
+        );
   if (choice == null || !context.mounted) return;
   try {
     if (choice.dayId != null) {
@@ -144,7 +152,7 @@ class _DayOption extends StatelessWidget {
                           if (!isToday && weekday != null) weekdayName(weekday),
                           day.exercises.isEmpty
                               ? 'No exercises yet'
-                              : '${day.exercises.length} exercises',
+                              : pluralExercises(day.exercises.length),
                         ].join(' · '),
                         style: text.bodySmall,
                       ),

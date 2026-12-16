@@ -59,6 +59,49 @@ class NutritionRepository {
         );
   }
 
+  /// Live meal entries for the calendar day containing [day], oldest first.
+  Stream<List<NutritionLog>> watchMealsForDay(DateTime day) {
+    return (_db.select(_db.nutritionLogs)
+          ..where((m) => m.recordedAt.isBiggerOrEqualValue(day.startOfDay))
+          ..where((m) => m.recordedAt.isSmallerThanValue(day.startOfNextDay))
+          ..orderBy([
+            (m) => OrderingTerm.asc(m.recordedAt),
+            (m) => OrderingTerm.asc(m.id),
+          ]))
+        .watch();
+  }
+
+  Future<int> addMeal({
+    required String name,
+    required DateTime at,
+    String description = '',
+    double calories = 0,
+    double proteinG = 0,
+    double carbsG = 0,
+    double fatG = 0,
+  }) {
+    return _db
+        .into(_db.nutritionLogs)
+        .insert(
+          NutritionLogsCompanion.insert(
+            recordedAt: at,
+            mealName: name.trim(),
+            foodDescription: Value(description.trim()),
+            calories: Value(calories),
+            proteinG: Value(proteinG),
+            carbsG: Value(carbsG),
+            fatG: Value(fatG),
+          ),
+        );
+  }
+
+  Future<void> deleteMeal(int id) =>
+      (_db.delete(_db.nutritionLogs)..where((m) => m.id.equals(id))).go();
+
+  /// Re-inserts a deleted meal with its original id (undo).
+  Future<void> restoreMeal(NutritionLog meal) =>
+      _db.into(_db.nutritionLogs).insert(meal, mode: InsertMode.insertOrIgnore);
+
   Future<int> addWater(int amountMl, DateTime at) {
     return _db
         .into(_db.waterLogs)
@@ -89,4 +132,9 @@ final nutritionRepositoryProvider = Provider<NutritionRepository>(
 final todayNutritionProvider = StreamProvider<DailyNutrition>((ref) {
   final now = ref.watch(clockProvider)();
   return ref.watch(nutritionRepositoryProvider).watchDailyTotals(now);
+});
+
+final todayMealsProvider = StreamProvider<List<NutritionLog>>((ref) {
+  final now = ref.watch(clockProvider)();
+  return ref.watch(nutritionRepositoryProvider).watchMealsForDay(now);
 });
