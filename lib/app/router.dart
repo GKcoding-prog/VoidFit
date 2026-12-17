@@ -10,6 +10,7 @@ import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
 import '../features/workouts/presentation/active/active_workout_screen.dart';
+import '../features/workouts/presentation/analytics_screen.dart';
 import '../features/workouts/presentation/history/history_screen.dart';
 import '../features/workouts/presentation/history/session_detail_screen.dart';
 import '../features/workouts/presentation/plans/day_editor_screen.dart';
@@ -28,6 +29,7 @@ abstract final class Routes {
   static const workout = '/workout';
   static const history = '/train/history';
   static const records = '/train/records';
+  static const analytics = '/train/analytics';
   static const exercises = '/train/exercises';
   static String plan(int id) => '/train/plan/$id';
   static String planDay(int planId, int dayId) =>
@@ -95,6 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'analytics',
+                    builder: (context, state) => const AnalyticsScreen(),
                   ),
                   GoRoute(
                     path: 'records',

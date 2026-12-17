@@ -12,6 +12,7 @@ import '../data/nutrition_repository.dart';
 import 'log_meal_sheet.dart';
 import 'widgets/macro_meter.dart';
 import 'widgets/meal_list.dart';
+import 'widgets/nutrition_history_card.dart';
 import 'widgets/water_quick_add.dart';
 
 class NutritionScreen extends ConsumerWidget {
@@ -86,6 +87,8 @@ class NutritionScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            const SectionHeader('Last 7 days'),
+            const NutritionHistoryCard(),
             SectionHeader(
               'Meals',
               action: TextButton.icon(

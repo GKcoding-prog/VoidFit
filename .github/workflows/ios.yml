@@ -1,0 +1,33 @@
+name: iOS build
+
+# Builds the iOS app on a macOS runner (no Mac needed locally).
+# Without signing secrets it produces an UNSIGNED build, which proves the
+# project compiles for iOS. See docs/IOS.md for TestFlight / device installs.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build (unsigned)
+        run: flutter build ios --release --no-codesign
+      - name: Package unsigned app
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -r voidfit-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voidfit-ios-unsigned
+          path: voidfit-unsigned.ipa

@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.exerciseLogs, schema.exerciseLogs.loadMode);
         // Infer the load mode of existing logs from their recorded sets.
         await customStatement(
-          "UPDATE exercise_logs SET load_mode = CASE "
+          'UPDATE exercise_logs SET load_mode = CASE '
           "WHEN EXISTS (SELECT 1 FROM exercise_sets s WHERE s.exercise_log_id = exercise_logs.id AND s.assistance_weight_kg > 0) THEN 'assisted' "
           "WHEN EXISTS (SELECT 1 FROM exercise_sets s WHERE s.exercise_log_id = exercise_logs.id AND s.added_weight_kg > 0) THEN 'weighted' "
           "ELSE 'bodyweight' END",
@@ -74,6 +74,10 @@ class AppDatabase extends _$AppDatabase {
       name: 'voidfit',
       native: const DriftNativeOptions(
         databaseDirectory: getApplicationSupportDirectory,
+      ),
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
       ),
     );
   }

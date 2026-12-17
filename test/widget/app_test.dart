@@ -81,7 +81,7 @@ void main() {
     final nav = find.byType(NavigationBar);
     for (final (label, marker) in [
       ('Train', 'Exercise library'),
-      ('Progress', 'No weigh-ins yet'),
+      ('Progress', 'No measurements yet'),
       ('Nutrition', 'Carbohydrates'),
       ('Profile', 'Primary objective'),
       ('Home', 'Start Workout'),

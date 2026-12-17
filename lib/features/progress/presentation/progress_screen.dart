@@ -11,6 +11,7 @@ import '../../../core/widgets/stat_value.dart';
 import '../../../core/widgets/vf_card.dart';
 import '../../dashboard/presentation/widgets/weight_card.dart';
 import '../data/body_metrics_repository.dart';
+import 'measurements_section.dart';
 import 'photos/photo_gallery_section.dart';
 import 'weight_chart_card.dart';
 
@@ -29,6 +30,7 @@ class ProgressScreen extends ConsumerWidget {
           const WeightCard(),
           const SizedBox(height: Gap.md),
           const WeightChartCard(),
+          const MeasurementsSection(),
           const PhotoGallerySection(),
           const SectionHeader('Weigh-in history'),
           AsyncValueView(

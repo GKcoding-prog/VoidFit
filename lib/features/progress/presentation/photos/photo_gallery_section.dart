@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,7 @@ class PhotoGallerySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (kIsWeb) return const _WebPhotosNotice();
     final photos = ref.watch(progressPhotosProvider);
     final dir = ref.watch(photoDirectoryPathProvider);
     return Column(
@@ -147,6 +149,30 @@ class _Thumbnail extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Photos are stored as files, which the browser build does not support.
+class _WebPhotosNotice extends StatelessWidget {
+  const _WebPhotosNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader('Progress photos'),
+        VfCard(
+          child: EmptyState(
+            icon: Icons.photo_camera_outlined,
+            title: 'Photos need the mobile app',
+            message:
+                'Progress photos are stored on the device and are not '
+                'available in the web version.',
+          ),
+        ),
+      ],
     );
   }
 }

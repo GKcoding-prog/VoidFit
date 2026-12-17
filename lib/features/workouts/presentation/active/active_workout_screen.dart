@@ -78,8 +78,9 @@ class _ActiveWorkout extends ConsumerWidget {
           title: 'Workout name',
           initial: d.session.name,
         );
-        if (name != null)
+        if (name != null) {
           await _repo(ref).updateSessionDetails(sessionId, name: name);
+        }
       case _Menu.notes:
         final notes = await showTextInputDialog(
           context,
@@ -90,8 +91,9 @@ class _ActiveWorkout extends ConsumerWidget {
           maxLines: 5,
           allowEmpty: true,
         );
-        if (notes != null)
+        if (notes != null) {
           await _repo(ref).updateSessionDetails(sessionId, notes: notes);
+        }
       case _Menu.discard:
         final ok = await showConfirmDialog(
           context,

@@ -47,8 +47,9 @@ class ExerciseLogCard extends ConsumerWidget {
           maxLines: 4,
           allowEmpty: true,
         );
-        if (notes != null)
+        if (notes != null) {
           await repo.updateExerciseNotes(exercise.log.id, notes);
+        }
       case _ExerciseMenu.remove:
         final logged = exercise.sets.where((s) => s.completed).length;
         final ok =

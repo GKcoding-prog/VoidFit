@@ -64,6 +64,21 @@ all editable/clearable), and 16 built-in calisthenics exercises. **No activity h
   3-column grid, full-screen swipe/zoom viewer, delete (record + file).
 - Not yet run on a physical device; camera flow untested on hardware.
 
+## Phase 3 (rest) — Measurements
+- Tape measurements (10 sites) logged from the Progress tab; each entry may cover any subset of sites. The list shows
+  the latest value per site and the change since that site's previous reading. Stored in `body_metrics` alongside weigh-ins.
+
+## Phase 4 — Analytics
+- Train → Analytics: sessions / sets / reps / added load (Σ added kg × reps) for the last 8 ISO weeks, with change vs.
+  last week. Pure-Dart `weeklyBuckets`, unit-tested. No bodyweight-volume formula is assumed.
+
+## Phase 5 — Nutrition history
+- Nutrition tab: 7-day calorie bars with average and target (`NutritionRepository.watchHistory`, zero-filled days).
+
+## Phase 6 (partial) — Release
+- Release signing reads optional `android/key.properties`; falls back to debug signing when absent. Keystore and
+  properties are git-ignored. A real keystore still has to be created by the owner.
+
 ## Known issues / limitations
 - "Today" is evaluated when a provider is built; if the app stays open across midnight, daily totals refresh on
   the next rebuild/restart. To fix with an app-lifecycle/midnight tick.
@@ -71,4 +86,4 @@ all editable/clearable), and 16 built-in calisthenics exercises. **No activity h
 - Release build still uses the debug signing config (Phase 6).
 
 ## Remaining phases
-2 Workout engine · 3 Transformation journal · 4 Analytics · 5 Nutrition & goals · 6 Testing & release
+Left: challenge journal (weekly check-in notes), goal-weight tracking on Progress, app icon/splash, release keystore, on-device pass of the camera flow.

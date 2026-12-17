@@ -80,6 +80,12 @@ class TrainScreen extends ConsumerWidget {
                   onTap: () => context.push(Routes.history),
                 ),
                 ListTile(
+                  leading: const Icon(Icons.insights_outlined),
+                  title: const Text('Analytics'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.analytics),
+                ),
+                ListTile(
                   leading: const Icon(Icons.emoji_events_outlined),
                   title: const Text('Personal records'),
                   trailing: const Icon(Icons.chevron_right),

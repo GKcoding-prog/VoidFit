@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -144,7 +146,7 @@ class _SetRowState extends ConsumerState<SetRow> {
         return;
       }
       FocusScope.of(context).unfocus();
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       ref.read(restTimerProvider.notifier).start(widget.exercise.restSeconds);
     }
     await _repo.updateSet(
