@@ -293,12 +293,12 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chest · 3 exercises'), findsOneWidget);
+    expect(find.text('Chest · 4 exercises'), findsOneWidget);
     final day = await db.select(db.workoutDays).getSingle();
     expect(day.weekday, 1);
     expect(day.name, 'Chest');
     final saved = await db.select(db.workoutDayExercises).get();
-    expect(saved, hasLength(3));
+    expect(saved, hasLength(4));
 
     // Reopen Monday: what was saved is loaded back, with the first one unticked.
     await tester.tap(find.text('Monday'));
@@ -307,7 +307,7 @@ void main() {
         .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
         .where((c) => c.value ?? false)
         .length;
-    expect(ticked, 3);
+    expect(ticked, 4);
     expect(find.text(firstName), findsOneWidget);
   });
 

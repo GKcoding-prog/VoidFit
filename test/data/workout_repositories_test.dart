@@ -249,7 +249,7 @@ void main() {
 
   group('exercises', () {
     const draft = ExerciseDraft(
-      name: 'Archer pull-up',
+      name: 'Hammer curl',
       primaryMuscle: MuscleGroup.lats,
       secondaryMuscles: {MuscleGroup.biceps, MuscleGroup.lats},
       equipment: Equipment.pullUpBar,

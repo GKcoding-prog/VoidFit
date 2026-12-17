@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - android/**
     - "**/*.g.dart"
+    - "test/drift/**/generated/**"
     - ios/**
     - web/**
   language:

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voidfit/core/database/app_database.dart';
+import 'package:voidfit/core/database/seed/exercise_seed_v3.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
@@ -76,4 +77,31 @@ void main() {
     expect(await db.select(db.exerciseSets).get(), hasLength(3));
     await db.close();
   });
+
+  test(
+    'v2 → v3 adds new built-ins without duplicating or losing data',
+    () async {
+      final schema = await verifier.schemaAt(2);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO exercises (id, name, primary_muscle, equipment, category, "
+        "difficulty, tracking_type, instructions, is_custom, is_archived, created_at) VALUES "
+        "(1, 'Pull-up', 'lats', 'pullUpBar', 'pull', 'intermediate', 'reps', '', 0, 0, 0), "
+        "(2, 'crunch', 'abs', 'none', 'core', 'beginner', 'reps', 'mine', 1, 0, 0)",
+      );
+
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 3);
+
+      final all = await db.select(db.exercises).get();
+      final names = all.map((e) => e.name.toLowerCase()).toList();
+      expect(names.toSet(), hasLength(names.length)); // no duplicates
+      expect(names.where((n) => n == 'crunch'), hasLength(1));
+      expect(all.firstWhere((e) => e.id == 2).instructions, 'mine');
+      expect(all.length, 2 + exerciseSeedsV3.length - 1);
+      expect(names, contains('glute bridge'));
+      expect((await db.select(db.exerciseSecondaryMuscles).get()), isNotEmpty);
+      await db.close();
+    },
+  );
 }

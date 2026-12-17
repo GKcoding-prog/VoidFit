@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../constants/enums.dart';
 import 'app_database.steps.dart';
 import 'seed/exercise_seed.dart';
+import 'seed/exercise_seed_v3.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -41,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   static const int profileRowId = 1;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +53,9 @@ class AppDatabase extends _$AppDatabase {
     // Each schema version gets an explicit, tested step (see drift_schemas/
     // and test/drift/). Never drop user data silently.
     onUpgrade: stepByStep(
+      from2To3: (m, schema) async {
+        await _addMissingV3Exercises();
+      },
       from1To2: (m, schema) async {
         await m.addColumn(schema.exercises, schema.exercises.isArchived);
         await m.addColumn(schema.exerciseLogs, schema.exerciseLogs.loadMode);
@@ -122,28 +126,48 @@ class AppDatabase extends _$AppDatabase {
         );
       }
 
-      for (final seed in exerciseSeeds) {
-        final id = await into(exercises).insert(
-          ExercisesCompanion.insert(
-            name: seed.name,
-            primaryMuscle: seed.primary,
-            equipment: seed.equipment,
-            category: seed.category,
-            difficulty: seed.difficulty,
-            trackingType: Value(seed.tracking),
-            instructions: Value(seed.instructions),
-            createdAt: now,
-          ),
-        );
-        for (final muscle in seed.secondary) {
-          await into(exerciseSecondaryMuscles).insert(
-            ExerciseSecondaryMusclesCompanion.insert(
-              exerciseId: id,
-              muscle: muscle,
-            ),
-          );
-        }
+      for (final seed in [...exerciseSeeds, ...exerciseSeedsV3]) {
+        await _insertSeed(seed, now);
       }
     });
+  }
+
+  Future<void> _insertSeed(ExerciseSeed seed, DateTime now) async {
+    final id = await into(exercises).insert(
+      ExercisesCompanion.insert(
+        name: seed.name,
+        primaryMuscle: seed.primary,
+        equipment: seed.equipment,
+        category: seed.category,
+        difficulty: seed.difficulty,
+        trackingType: Value(seed.tracking),
+        instructions: Value(seed.instructions),
+        createdAt: now,
+      ),
+    );
+    for (final muscle in seed.secondary) {
+      await into(exerciseSecondaryMuscles).insert(
+        ExerciseSecondaryMusclesCompanion.insert(
+          exerciseId: id,
+          muscle: muscle,
+        ),
+      );
+    }
+  }
+
+  /// Adds the v3 built-in exercises that are not already in the library.
+  /// Names are compared case-insensitively, including archived and custom
+  /// exercises, so nothing the user created or removed is duplicated.
+  Future<void> _addMissingV3Exercises() async {
+    final now = _clock();
+    final existing = {
+      for (final row in await customSelect('SELECT name FROM exercises').get())
+        row.read<String>('name').toLowerCase(),
+    };
+    for (final seed in exerciseSeedsV3) {
+      if (existing.add(seed.name.toLowerCase())) {
+        await _insertSeed(seed, now);
+      }
+    }
   }
 }
