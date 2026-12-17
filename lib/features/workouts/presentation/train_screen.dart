@@ -31,6 +31,33 @@ class TrainScreen extends ConsumerWidget {
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text('Start Workout'),
           ),
+          const SizedBox(height: Gap.md),
+          VfCard(
+            onTap: () => context.push(Routes.planner),
+            child: Row(
+              children: [
+                const Icon(Icons.calendar_month_outlined),
+                const SizedBox(width: Gap.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Plan your week',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Chest on Monday, legs on Thursday… with suggestions.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+              ],
+            ),
+          ),
           SectionHeader(
             'Workout plans',
             action: TextButton.icon(

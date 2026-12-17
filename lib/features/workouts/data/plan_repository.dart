@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/enums.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../domain/session_models.dart';
@@ -104,6 +105,113 @@ class PlanRepository {
     return query.watchSingleOrNull().asyncExpand(
       (p) => p == null ? Stream.value(null) : watchPlan(p.id),
     );
+  }
+
+  // ------------------------------------------------------------ weekly planner
+
+  /// Id of the active plan, creating an active "My week" plan if none exists.
+  Future<int> ensureActivePlan() async {
+    final active =
+        await (_db.select(_db.workoutPlans)
+              ..where((p) => p.isActive.equals(true))
+              ..limit(1))
+            .getSingleOrNull();
+    if (active != null) return active.id;
+    final now = _clock();
+    return _db
+        .into(_db.workoutPlans)
+        .insert(
+          WorkoutPlansCompanion.insert(
+            name: 'My week',
+            isActive: const Value(true),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+  }
+
+  /// Sets what the active plan does on [weekday] (ISO, 1 = Monday): the day is
+  /// named [name] and holds exactly [exerciseIds], in that order.
+  ///
+  /// Exercises already on that weekday keep their targets (sets, reps, rest);
+  /// new ones get sensible defaults. Removed ones are deleted. Returns the day id.
+  Future<int> saveWeekdayWorkout({
+    required int weekday,
+    required String name,
+    required List<int> exerciseIds,
+  }) async {
+    assert(weekday >= 1 && weekday <= 7);
+    final planId = await ensureActivePlan();
+    return _db.transaction(() async {
+      final existing =
+          await (_db.select(_db.workoutDays)
+                ..where(
+                  (d) =>
+                      d.workoutPlanId.equals(planId) &
+                      d.weekday.equals(weekday),
+                )
+                ..orderBy([(d) => OrderingTerm.asc(d.dayOrder)]))
+              .get();
+      final int dayId;
+      if (existing.isEmpty) {
+        dayId = await addDay(planId, name: name, weekday: weekday);
+      } else {
+        dayId = existing.first.id;
+        await updateDay(dayId, name: name, weekday: weekday);
+      }
+      final current = await (_db.select(
+        _db.workoutDayExercises,
+      )..where((x) => x.workoutDayId.equals(dayId))).get();
+      final byExercise = {for (final x in current) x.exerciseId: x};
+
+      for (final x in current) {
+        if (!exerciseIds.contains(x.exerciseId)) {
+          await removeDayExercise(x.id);
+        }
+      }
+      final exercises = await (_db.select(
+        _db.exercises,
+      )..where((e) => e.id.isIn(exerciseIds))).get();
+      final exerciseById = {for (final e in exercises) e.id: e};
+
+      for (final (order, exerciseId) in exerciseIds.indexed) {
+        final kept = byExercise[exerciseId];
+        if (kept != null) {
+          await (_db.update(_db.workoutDayExercises)
+                ..where((x) => x.id.equals(kept.id)))
+              .write(WorkoutDayExercisesCompanion(exerciseOrder: Value(order)));
+        } else {
+          final e = exerciseById[exerciseId];
+          final timed = e?.trackingType == TrackingType.duration;
+          final beginner = e?.difficulty == Difficulty.beginner;
+          await _db
+              .into(_db.workoutDayExercises)
+              .insert(
+                WorkoutDayExercisesCompanion.insert(
+                  workoutDayId: dayId,
+                  exerciseId: exerciseId,
+                  exerciseOrder: order,
+                  targetRepsMin: Value(timed ? null : (beginner ? 8 : 6)),
+                  targetRepsMax: Value(timed ? null : (beginner ? 12 : 10)),
+                ),
+              );
+        }
+      }
+      // A weekday holds one day; fold any stray duplicates away.
+      for (final extra in existing.skip(1)) {
+        await deleteDay(extra.id);
+      }
+      return dayId;
+    });
+  }
+
+  /// Makes [weekday] a rest day in the active plan.
+  Future<void> clearWeekday(int weekday) async {
+    final planId = await ensureActivePlan();
+    await (_db.delete(_db.workoutDays)..where(
+          (d) => d.workoutPlanId.equals(planId) & d.weekday.equals(weekday),
+        ))
+        .go();
   }
 
   // ------------------------------------------------------------------ plans

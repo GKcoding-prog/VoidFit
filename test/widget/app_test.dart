@@ -262,6 +262,55 @@ void main() {
     expect(find.text('Pull-up'), findsNothing);
   });
 
+  testWidgets('plan Monday as chest day, customise it, and it is remembered', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Train'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan your week'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rest day'), findsNWidgets(7));
+
+    await tester.tap(find.text('Monday'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Chest'));
+    await tester.pumpAndSettle();
+    expect(find.text('SUGGESTED FOR CHEST'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsWidgets);
+
+    // Untick the first suggestion, then save.
+    final firstName =
+        (tester
+                    .widget<CheckboxListTile>(
+                      find.byType(CheckboxListTile).first,
+                    )
+                    .title!
+                as Text)
+            .data!;
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chest · 3 exercises'), findsOneWidget);
+    final day = await db.select(db.workoutDays).getSingle();
+    expect(day.weekday, 1);
+    expect(day.name, 'Chest');
+    final saved = await db.select(db.workoutDayExercises).get();
+    expect(saved, hasLength(3));
+
+    // Reopen Monday: what was saved is loaded back, with the first one unticked.
+    await tester.tap(find.text('Monday'));
+    await tester.pumpAndSettle();
+    final ticked = tester
+        .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+        .where((c) => c.value ?? false)
+        .length;
+    expect(ticked, 3);
+    expect(find.text(firstName), findsOneWidget);
+  });
+
   testWidgets('build a plan, schedule today, and start it from Home', (
     tester,
   ) async {
