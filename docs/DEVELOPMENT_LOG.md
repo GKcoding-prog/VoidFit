@@ -94,6 +94,18 @@ all editable/clearable), and 16 built-in calisthenics exercises. **No activity h
   depends on it, so every "today" provider rebuilds. Wall clock is injectable for tests.
 - Drift-generated schema helpers in `test/drift/**/generated` are excluded from analysis.
 
+## Phase 8 — Reminders
+- Profile → Reminders: workout days (on each weekday the active plan has exercises, with the day's name in the text),
+  water (every N h within a window, max 12/day), weekly weigh-in, weekly challenge check-in (only while a challenge is
+  active). All off by default; permission is requested only when the user turns one on, and a refusal leaves it off.
+- Pure `buildReminders` / `nextOccurrence` (tested) → `ReminderScheduler` interface → `flutter_local_notifications`
+  with `zonedSchedule` (weekly/daily repeat, **inexact** alarms: no exact-alarm permission, may fire minutes late).
+  `reminderSyncProvider` reschedules when settings, plan weekdays or challenge change. Settings: SharedPreferences.
+- Android: `compileSdk` 37 (plugin requirement; installed `platforms;android-37.0`), core-library desugaring,
+  boot/schedule receivers + RECEIVE_BOOT_COMPLETED. Not supported on web (screen explains this).
+- A workout reminder still fires on a day you already trained (repeating alarms can't know); skipping those is a
+  possible later refinement. Not yet verified on a physical device.
+
 ## Known issues / limitations
 - Not yet run on a physical device (none connected during Phase 1); debug APK builds successfully.
 - Release build still uses the debug signing config (Phase 6).

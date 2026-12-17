@@ -9,6 +9,7 @@ import '../features/nutrition/presentation/nutrition_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
+import '../features/reminders/presentation/reminders_screen.dart';
 import '../features/workouts/presentation/active/active_workout_screen.dart';
 import '../features/workouts/presentation/analytics_screen.dart';
 import '../features/workouts/presentation/history/history_screen.dart';
@@ -28,6 +29,7 @@ abstract final class Routes {
   static const nutrition = '/nutrition';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
+  static const reminders = '/profile/reminders';
   static const workout = '/workout';
   static const history = '/train/history';
   static const records = '/train/records';
@@ -158,6 +160,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'edit',
                     parentNavigatorKey: _rootKey,
                     builder: (context, state) => const EditProfileScreen(),
+                  ),
+                  GoRoute(
+                    path: 'reminders',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) => const RemindersScreen(),
                   ),
                 ],
               ),

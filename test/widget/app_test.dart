@@ -1,17 +1,21 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:voidfit/app/app.dart';
 import 'package:voidfit/core/database/app_database.dart';
 import 'package:voidfit/core/database/database_providers.dart';
 import 'package:voidfit/features/nutrition/presentation/widgets/macro_meter.dart';
 import 'package:voidfit/features/progress/data/body_metrics_repository.dart';
+import 'package:voidfit/features/reminders/data/reminder_scheduler.dart';
 import 'package:voidfit/features/workouts/presentation/active/active_workout_screen.dart';
 
 import '../helpers.dart';
 
 void main() {
   late AppDatabase db;
+  late FakeReminderScheduler scheduler;
   final now = DateTime(2026, 12, 16, 9);
 
   /// Scrolls [scrollable] (default: the first vertical one) until [finder]
@@ -37,8 +41,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    bool notificationsGranted = true,
+  }) async {
     db = testDatabase();
+    scheduler = FakeReminderScheduler(granted: notificationsGranted);
+    SharedPreferences.setMockInitialValues({});
     addTearDown(() async {
       // Unmount first so stream subscriptions are cancelled before closing.
       await tester.pumpWidget(const SizedBox());
@@ -52,6 +61,7 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           clockProvider.overrideWithValue(() => now),
+          reminderSchedulerProvider.overrideWithValue(scheduler),
         ],
         child: const VoidFitApp(),
       ),
@@ -346,6 +356,82 @@ void main() {
     expect(row.notes, 'Strong start, sleep better');
     expect(find.text('Week 1 check-in'), findsOneWidget);
     expect(find.textContaining('Strong start'), findsOneWidget);
+  });
+
+  testWidgets('turning on workout reminders asks permission and schedules', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    // Plan Monday so there is a workout day to remind about.
+    final planId = await db
+        .into(db.workoutPlans)
+        .insert(
+          WorkoutPlansCompanion.insert(
+            name: 'P',
+            isActive: const Value(true),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final dayId = await db
+        .into(db.workoutDays)
+        .insert(
+          WorkoutDaysCompanion.insert(
+            workoutPlanId: planId,
+            name: 'Chest',
+            dayOrder: 0,
+            weekday: const Value(1),
+          ),
+        );
+    final ex = (await db.select(db.exercises).get()).first;
+    await db
+        .into(db.workoutDayExercises)
+        .insert(
+          WorkoutDayExercisesCompanion.insert(
+            workoutDayId: dayId,
+            exerciseId: ex.id,
+            exerciseOrder: 0,
+          ),
+        );
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Workouts, water, weigh-ins, check-ins'));
+    await tester.tap(find.text('Workouts, water, weigh-ins, check-ins'));
+    await tester.pumpAndSettle();
+    expect(scheduler.scheduled, isEmpty);
+
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Workout days'));
+    await tester.pumpAndSettle();
+    expect(scheduler.permissionRequests, 0); // already granted, no prompt
+    expect(scheduler.scheduled, hasLength(1));
+    expect(scheduler.scheduled.single.weekday, 1);
+    expect(scheduler.scheduled.single.body, contains('Chest today'));
+
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Workout days'));
+    await tester.pumpAndSettle();
+    expect(scheduler.scheduled, isEmpty);
+  });
+
+  testWidgets('refused notification permission keeps reminders off', (
+    tester,
+  ) async {
+    await pumpApp(tester, notificationsGranted: false);
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Workouts, water, weigh-ins, check-ins'));
+    await tester.tap(find.text('Workouts, water, weigh-ins, check-ins'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Water'));
+    await tester.pumpAndSettle();
+    expect(scheduler.permissionRequests, 1);
+    expect(find.textContaining('Notifications are blocked'), findsOneWidget);
+    final water = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Water'),
+    );
+    expect(water.value, isFalse);
+    expect(scheduler.scheduled, isEmpty);
   });
 
   testWidgets('build a plan, schedule today, and start it from Home', (

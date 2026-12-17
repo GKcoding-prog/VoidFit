@@ -76,6 +76,17 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SectionHeader('Targets'),
             const _TargetsCard(),
+            const SectionHeader('Reminders'),
+            VfCard(
+              padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+              child: ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: const Text('Reminders'),
+                subtitle: const Text('Workouts, water, weigh-ins, check-ins'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.reminders),
+              ),
+            ),
             const SectionHeader('Privacy'),
             VfCard(
               child: Row(
