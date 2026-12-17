@@ -79,11 +79,24 @@ all editable/clearable), and 16 built-in calisthenics exercises. **No activity h
 - Release signing reads optional `android/key.properties`; falls back to debug signing when absent. Keystore and
   properties are git-ignored. A real keystore still has to be created by the owner.
 
+## Phase 7 — Planner, library, journal, goal weight, midnight fix
+- **Weekly planner** (Train → Plan your week): per-weekday focus (chest, back, legs, push, pull, full body…) with
+  suggestions from `recommendExercises` (direct muscle/category match first, then secondary; closest to the user's
+  experience level, harder-than-level penalised double). Saves into the active plan (created as "My week" if none);
+  re-saving keeps tuned sets/reps/rest. Start Workout already prefers today's planned day.
+- **Schema v3**: library grew from 16 to 66 built-ins. Upgrade inserts only names not already present
+  (case-insensitive, incl. custom/archived), so user data is never duplicated or overwritten.
+- **Schema v4**: `challenge_check_ins` (one per challenge + week, optional 1–5 feeling, notes). Progress tab shows
+  the current week's check-in plus past ones. Note: `m.createTable` does not create `@TableIndex` indexes — the
+  migration creates `idx_checkins_challenge` explicitly (caught by the migration test).
+- **Goal weight**: Progress card with progress from the profile starting weight to the target, either direction.
+- **Midnight rollover fixed**: `currentDayProvider` ticks at local midnight and on app resume; `clockProvider`
+  depends on it, so every "today" provider rebuilds. Wall clock is injectable for tests.
+- Drift-generated schema helpers in `test/drift/**/generated` are excluded from analysis.
+
 ## Known issues / limitations
-- "Today" is evaluated when a provider is built; if the app stays open across midnight, daily totals refresh on
-  the next rebuild/restart. To fix with an app-lifecycle/midnight tick.
 - Not yet run on a physical device (none connected during Phase 1); debug APK builds successfully.
 - Release build still uses the debug signing config (Phase 6).
 
 ## Remaining phases
-Left: challenge journal (weekly check-in notes), goal-weight tracking on Progress, app icon/splash, release keystore, on-device pass of the camera flow.
+Left: release keystore (owner), on-device pass of the camera flow, App Store assets/privacy policy if publishing to iOS.

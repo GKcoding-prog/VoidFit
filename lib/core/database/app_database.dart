@@ -23,6 +23,7 @@ part 'app_database.g.dart';
     ExerciseSets,
     BodyMetrics,
     Challenges,
+    ChallengeCheckIns,
     ProgressPhotos,
     NutritionLogs,
     WaterLogs,
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   static const int profileRowId = 1;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +54,10 @@ class AppDatabase extends _$AppDatabase {
     // Each schema version gets an explicit, tested step (see drift_schemas/
     // and test/drift/). Never drop user data silently.
     onUpgrade: stepByStep(
+      from3To4: (m, schema) async {
+        await m.createTable(schema.challengeCheckIns);
+        await m.createIndex(schema.idxCheckinsChallenge);
+      },
       from2To3: (m, schema) async {
         await _addMissingV3Exercises();
       },

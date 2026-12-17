@@ -6225,6 +6225,426 @@ class ChallengesCompanion extends UpdateCompanion<Challenge> {
   }
 }
 
+class $ChallengeCheckInsTable extends ChallengeCheckIns
+    with TableInfo<$ChallengeCheckInsTable, ChallengeCheckIn> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChallengeCheckInsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _challengeIdMeta = const VerificationMeta(
+    'challengeId',
+  );
+  @override
+  late final GeneratedColumn<int> challengeId = GeneratedColumn<int>(
+    'challenge_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES challenges (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _weekNumberMeta = const VerificationMeta(
+    'weekNumber',
+  );
+  @override
+  late final GeneratedColumn<int> weekNumber = GeneratedColumn<int>(
+    'week_number',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(weekNumber).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordedAtMeta = const VerificationMeta(
+    'recordedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordedAt = GeneratedColumn<DateTime>(
+    'recorded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _feelingMeta = const VerificationMeta(
+    'feeling',
+  );
+  @override
+  late final GeneratedColumn<int> feeling = GeneratedColumn<int>(
+    'feeling',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(feeling).isBetweenValues(1, 5),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    challengeId,
+    weekNumber,
+    recordedAt,
+    feeling,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'challenge_check_ins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChallengeCheckIn> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('challenge_id')) {
+      context.handle(
+        _challengeIdMeta,
+        challengeId.isAcceptableOrUnknown(
+          data['challenge_id']!,
+          _challengeIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_challengeIdMeta);
+    }
+    if (data.containsKey('week_number')) {
+      context.handle(
+        _weekNumberMeta,
+        weekNumber.isAcceptableOrUnknown(data['week_number']!, _weekNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekNumberMeta);
+    }
+    if (data.containsKey('recorded_at')) {
+      context.handle(
+        _recordedAtMeta,
+        recordedAt.isAcceptableOrUnknown(data['recorded_at']!, _recordedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedAtMeta);
+    }
+    if (data.containsKey('feeling')) {
+      context.handle(
+        _feelingMeta,
+        feeling.isAcceptableOrUnknown(data['feeling']!, _feelingMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {challengeId, weekNumber},
+  ];
+  @override
+  ChallengeCheckIn map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChallengeCheckIn(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      challengeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_id'],
+      )!,
+      weekNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}week_number'],
+      )!,
+      recordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recorded_at'],
+      )!,
+      feeling: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}feeling'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      )!,
+    );
+  }
+
+  @override
+  $ChallengeCheckInsTable createAlias(String alias) {
+    return $ChallengeCheckInsTable(attachedDatabase, alias);
+  }
+}
+
+class ChallengeCheckIn extends DataClass
+    implements Insertable<ChallengeCheckIn> {
+  final int id;
+  final int challengeId;
+
+  /// 1-based challenge week this check-in reflects on.
+  final int weekNumber;
+  final DateTime recordedAt;
+
+  /// How the week felt, 1 (rough) to 5 (great). Optional.
+  final int? feeling;
+  final String notes;
+  const ChallengeCheckIn({
+    required this.id,
+    required this.challengeId,
+    required this.weekNumber,
+    required this.recordedAt,
+    this.feeling,
+    required this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['challenge_id'] = Variable<int>(challengeId);
+    map['week_number'] = Variable<int>(weekNumber);
+    map['recorded_at'] = Variable<DateTime>(recordedAt);
+    if (!nullToAbsent || feeling != null) {
+      map['feeling'] = Variable<int>(feeling);
+    }
+    map['notes'] = Variable<String>(notes);
+    return map;
+  }
+
+  ChallengeCheckInsCompanion toCompanion(bool nullToAbsent) {
+    return ChallengeCheckInsCompanion(
+      id: Value(id),
+      challengeId: Value(challengeId),
+      weekNumber: Value(weekNumber),
+      recordedAt: Value(recordedAt),
+      feeling: feeling == null && nullToAbsent
+          ? const Value.absent()
+          : Value(feeling),
+      notes: Value(notes),
+    );
+  }
+
+  factory ChallengeCheckIn.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChallengeCheckIn(
+      id: serializer.fromJson<int>(json['id']),
+      challengeId: serializer.fromJson<int>(json['challengeId']),
+      weekNumber: serializer.fromJson<int>(json['weekNumber']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+      feeling: serializer.fromJson<int?>(json['feeling']),
+      notes: serializer.fromJson<String>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'challengeId': serializer.toJson<int>(challengeId),
+      'weekNumber': serializer.toJson<int>(weekNumber),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+      'feeling': serializer.toJson<int?>(feeling),
+      'notes': serializer.toJson<String>(notes),
+    };
+  }
+
+  ChallengeCheckIn copyWith({
+    int? id,
+    int? challengeId,
+    int? weekNumber,
+    DateTime? recordedAt,
+    Value<int?> feeling = const Value.absent(),
+    String? notes,
+  }) => ChallengeCheckIn(
+    id: id ?? this.id,
+    challengeId: challengeId ?? this.challengeId,
+    weekNumber: weekNumber ?? this.weekNumber,
+    recordedAt: recordedAt ?? this.recordedAt,
+    feeling: feeling.present ? feeling.value : this.feeling,
+    notes: notes ?? this.notes,
+  );
+  ChallengeCheckIn copyWithCompanion(ChallengeCheckInsCompanion data) {
+    return ChallengeCheckIn(
+      id: data.id.present ? data.id.value : this.id,
+      challengeId: data.challengeId.present
+          ? data.challengeId.value
+          : this.challengeId,
+      weekNumber: data.weekNumber.present
+          ? data.weekNumber.value
+          : this.weekNumber,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+      feeling: data.feeling.present ? data.feeling.value : this.feeling,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChallengeCheckIn(')
+          ..write('id: $id, ')
+          ..write('challengeId: $challengeId, ')
+          ..write('weekNumber: $weekNumber, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('feeling: $feeling, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, challengeId, weekNumber, recordedAt, feeling, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChallengeCheckIn &&
+          other.id == this.id &&
+          other.challengeId == this.challengeId &&
+          other.weekNumber == this.weekNumber &&
+          other.recordedAt == this.recordedAt &&
+          other.feeling == this.feeling &&
+          other.notes == this.notes);
+}
+
+class ChallengeCheckInsCompanion extends UpdateCompanion<ChallengeCheckIn> {
+  final Value<int> id;
+  final Value<int> challengeId;
+  final Value<int> weekNumber;
+  final Value<DateTime> recordedAt;
+  final Value<int?> feeling;
+  final Value<String> notes;
+  const ChallengeCheckInsCompanion({
+    this.id = const Value.absent(),
+    this.challengeId = const Value.absent(),
+    this.weekNumber = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.feeling = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  ChallengeCheckInsCompanion.insert({
+    this.id = const Value.absent(),
+    required int challengeId,
+    required int weekNumber,
+    required DateTime recordedAt,
+    this.feeling = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : challengeId = Value(challengeId),
+       weekNumber = Value(weekNumber),
+       recordedAt = Value(recordedAt);
+  static Insertable<ChallengeCheckIn> custom({
+    Expression<int>? id,
+    Expression<int>? challengeId,
+    Expression<int>? weekNumber,
+    Expression<DateTime>? recordedAt,
+    Expression<int>? feeling,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (challengeId != null) 'challenge_id': challengeId,
+      if (weekNumber != null) 'week_number': weekNumber,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (feeling != null) 'feeling': feeling,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  ChallengeCheckInsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? challengeId,
+    Value<int>? weekNumber,
+    Value<DateTime>? recordedAt,
+    Value<int?>? feeling,
+    Value<String>? notes,
+  }) {
+    return ChallengeCheckInsCompanion(
+      id: id ?? this.id,
+      challengeId: challengeId ?? this.challengeId,
+      weekNumber: weekNumber ?? this.weekNumber,
+      recordedAt: recordedAt ?? this.recordedAt,
+      feeling: feeling ?? this.feeling,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (challengeId.present) {
+      map['challenge_id'] = Variable<int>(challengeId.value);
+    }
+    if (weekNumber.present) {
+      map['week_number'] = Variable<int>(weekNumber.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<DateTime>(recordedAt.value);
+    }
+    if (feeling.present) {
+      map['feeling'] = Variable<int>(feeling.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChallengeCheckInsCompanion(')
+          ..write('id: $id, ')
+          ..write('challengeId: $challengeId, ')
+          ..write('weekNumber: $weekNumber, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('feeling: $feeling, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ProgressPhotosTable extends ProgressPhotos
     with TableInfo<$ProgressPhotosTable, ProgressPhoto> {
   @override
@@ -8203,6 +8623,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExerciseSetsTable exerciseSets = $ExerciseSetsTable(this);
   late final $BodyMetricsTable bodyMetrics = $BodyMetricsTable(this);
   late final $ChallengesTable challenges = $ChallengesTable(this);
+  late final $ChallengeCheckInsTable challengeCheckIns =
+      $ChallengeCheckInsTable(this);
   late final $ProgressPhotosTable progressPhotos = $ProgressPhotosTable(this);
   late final $NutritionLogsTable nutritionLogs = $NutritionLogsTable(this);
   late final $WaterLogsTable waterLogs = $WaterLogsTable(this);
@@ -8244,6 +8666,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_body_metrics_recorded',
     'CREATE INDEX idx_body_metrics_recorded ON body_metrics (recorded_at)',
   );
+  late final Index idxCheckinsChallenge = Index(
+    'idx_checkins_challenge',
+    'CREATE INDEX idx_checkins_challenge ON challenge_check_ins (challenge_id)',
+  );
   late final Index idxPhotosRecorded = Index(
     'idx_photos_recorded',
     'CREATE INDEX idx_photos_recorded ON progress_photos (recorded_at)',
@@ -8276,6 +8702,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exerciseSets,
     bodyMetrics,
     challenges,
+    challengeCheckIns,
     progressPhotos,
     nutritionLogs,
     waterLogs,
@@ -8290,6 +8717,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxExerciseLogsExercise,
     idxSetsLog,
     idxBodyMetricsRecorded,
+    idxCheckinsChallenge,
     idxPhotosRecorded,
     idxNutritionRecorded,
     idxWaterRecorded,
@@ -8347,6 +8775,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exercise_sets', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'challenges',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('challenge_check_ins', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -13088,6 +13523,27 @@ final class $$ChallengesTableReferences
     extends BaseReferences<_$AppDatabase, $ChallengesTable, Challenge> {
   $$ChallengesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<$ChallengeCheckInsTable, List<ChallengeCheckIn>>
+  _challengeCheckInsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.challengeCheckIns,
+        aliasName: 'challenges__id__challenge_check_ins__challenge_id',
+      );
+
+  $$ChallengeCheckInsTableProcessedTableManager get challengeCheckInsRefs {
+    final manager = $$ChallengeCheckInsTableTableManager(
+      $_db,
+      $_db.challengeCheckIns,
+    ).filter((f) => f.challengeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _challengeCheckInsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$ProgressPhotosTable, List<ProgressPhoto>>
   _progressPhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.progressPhotos,
@@ -13145,6 +13601,31 @@ class $$ChallengesTableFilterComposer
     column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> challengeCheckInsRefs(
+    Expression<bool> Function($$ChallengeCheckInsTableFilterComposer f) f,
+  ) {
+    final $$ChallengeCheckInsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.challengeCheckIns,
+      getReferencedColumn: (t) => t.challengeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChallengeCheckInsTableFilterComposer(
+            $db: $db,
+            $table: $db.challengeCheckIns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> progressPhotosRefs(
     Expression<bool> Function($$ProgressPhotosTableFilterComposer f) f,
@@ -13243,6 +13724,32 @@ class $$ChallengesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  Expression<T> challengeCheckInsRefs<T extends Object>(
+    Expression<T> Function($$ChallengeCheckInsTableAnnotationComposer a) f,
+  ) {
+    final $$ChallengeCheckInsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.challengeCheckIns,
+          getReferencedColumn: (t) => t.challengeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ChallengeCheckInsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.challengeCheckIns,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> progressPhotosRefs<T extends Object>(
     Expression<T> Function($$ProgressPhotosTableAnnotationComposer a) f,
   ) {
@@ -13282,7 +13789,10 @@ class $$ChallengesTableTableManager
           $$ChallengesTableUpdateCompanionBuilder,
           (Challenge, $$ChallengesTableReferences),
           Challenge,
-          PrefetchHooks Function({bool progressPhotosRefs})
+          PrefetchHooks Function({
+            bool challengeCheckInsRefs,
+            bool progressPhotosRefs,
+          })
         > {
   $$ChallengesTableTableManager(_$AppDatabase db, $ChallengesTable table)
     : super(
@@ -13335,39 +13845,61 @@ class $$ChallengesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({progressPhotosRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (progressPhotosRefs) db.progressPhotos,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (progressPhotosRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Challenge,
-                      $ChallengesTable,
-                      ProgressPhoto,
-                      $ProgressPhotosTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ChallengesTableReferences
-                          ._progressPhotosRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ChallengesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).progressPhotosRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'challenge_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({challengeCheckInsRefs = false, progressPhotosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (challengeCheckInsRefs) db.challengeCheckIns,
+                    if (progressPhotosRefs) db.progressPhotos,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (challengeCheckInsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Challenge,
+                          $ChallengesTable,
+                          ChallengeCheckIn,
+                          $ChallengeCheckInsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChallengesTableReferences
+                              ._challengeCheckInsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChallengesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).challengeCheckInsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'challenge_id',
+                          typedResults: items,
+                        ),
+                      if (progressPhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Challenge,
+                          $ChallengesTable,
+                          ProgressPhoto,
+                          $ProgressPhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChallengesTableReferences
+                              ._progressPhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChallengesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).progressPhotosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'challenge_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -13384,7 +13916,356 @@ typedef $$ChallengesTableProcessedTableManager =
       $$ChallengesTableUpdateCompanionBuilder,
       (Challenge, $$ChallengesTableReferences),
       Challenge,
-      PrefetchHooks Function({bool progressPhotosRefs})
+      PrefetchHooks Function({
+        bool challengeCheckInsRefs,
+        bool progressPhotosRefs,
+      })
+    >;
+typedef $$ChallengeCheckInsTableCreateCompanionBuilder =
+    ChallengeCheckInsCompanion Function({
+      Value<int> id,
+      required int challengeId,
+      required int weekNumber,
+      required DateTime recordedAt,
+      Value<int?> feeling,
+      Value<String> notes,
+    });
+typedef $$ChallengeCheckInsTableUpdateCompanionBuilder =
+    ChallengeCheckInsCompanion Function({
+      Value<int> id,
+      Value<int> challengeId,
+      Value<int> weekNumber,
+      Value<DateTime> recordedAt,
+      Value<int?> feeling,
+      Value<String> notes,
+    });
+
+final class $$ChallengeCheckInsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ChallengeCheckInsTable,
+          ChallengeCheckIn
+        > {
+  $$ChallengeCheckInsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ChallengesTable _challengeIdTable(_$AppDatabase db) => db.challenges
+      .createAlias('challenge_check_ins__challenge_id__challenges__id');
+
+  $$ChallengesTableProcessedTableManager get challengeId {
+    final $_column = $_itemColumn<int>('challenge_id')!;
+
+    final manager = $$ChallengesTableTableManager(
+      $_db,
+      $_db.challenges,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_challengeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ChallengeCheckInsTableFilterComposer
+    extends Composer<_$AppDatabase, $ChallengeCheckInsTable> {
+  $$ChallengeCheckInsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weekNumber => $composableBuilder(
+    column: $table.weekNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get feeling => $composableBuilder(
+    column: $table.feeling,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ChallengesTableFilterComposer get challengeId {
+    final $$ChallengesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.challengeId,
+      referencedTable: $db.challenges,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChallengesTableFilterComposer(
+            $db: $db,
+            $table: $db.challenges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChallengeCheckInsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChallengeCheckInsTable> {
+  $$ChallengeCheckInsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get weekNumber => $composableBuilder(
+    column: $table.weekNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get feeling => $composableBuilder(
+    column: $table.feeling,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ChallengesTableOrderingComposer get challengeId {
+    final $$ChallengesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.challengeId,
+      referencedTable: $db.challenges,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChallengesTableOrderingComposer(
+            $db: $db,
+            $table: $db.challenges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChallengeCheckInsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChallengeCheckInsTable> {
+  $$ChallengeCheckInsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get weekNumber => $composableBuilder(
+    column: $table.weekNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get feeling =>
+      $composableBuilder(column: $table.feeling, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$ChallengesTableAnnotationComposer get challengeId {
+    final $$ChallengesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.challengeId,
+      referencedTable: $db.challenges,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChallengesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.challenges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChallengeCheckInsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChallengeCheckInsTable,
+          ChallengeCheckIn,
+          $$ChallengeCheckInsTableFilterComposer,
+          $$ChallengeCheckInsTableOrderingComposer,
+          $$ChallengeCheckInsTableAnnotationComposer,
+          $$ChallengeCheckInsTableCreateCompanionBuilder,
+          $$ChallengeCheckInsTableUpdateCompanionBuilder,
+          (ChallengeCheckIn, $$ChallengeCheckInsTableReferences),
+          ChallengeCheckIn,
+          PrefetchHooks Function({bool challengeId})
+        > {
+  $$ChallengeCheckInsTableTableManager(
+    _$AppDatabase db,
+    $ChallengeCheckInsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChallengeCheckInsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChallengeCheckInsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChallengeCheckInsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> challengeId = const Value.absent(),
+                Value<int> weekNumber = const Value.absent(),
+                Value<DateTime> recordedAt = const Value.absent(),
+                Value<int?> feeling = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+              }) => ChallengeCheckInsCompanion(
+                id: id,
+                challengeId: challengeId,
+                weekNumber: weekNumber,
+                recordedAt: recordedAt,
+                feeling: feeling,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int challengeId,
+                required int weekNumber,
+                required DateTime recordedAt,
+                Value<int?> feeling = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+              }) => ChallengeCheckInsCompanion.insert(
+                id: id,
+                challengeId: challengeId,
+                weekNumber: weekNumber,
+                recordedAt: recordedAt,
+                feeling: feeling,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChallengeCheckInsTable, ChallengeCheckIn>(table),
+                  $$ChallengeCheckInsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({challengeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (challengeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.challengeId,
+                        referencedTable: $$ChallengeCheckInsTableReferences
+                            ._challengeIdTable(db),
+                        referencedColumn: $$ChallengeCheckInsTableReferences
+                            ._challengeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ChallengeCheckInsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChallengeCheckInsTable,
+      ChallengeCheckIn,
+      $$ChallengeCheckInsTableFilterComposer,
+      $$ChallengeCheckInsTableOrderingComposer,
+      $$ChallengeCheckInsTableAnnotationComposer,
+      $$ChallengeCheckInsTableCreateCompanionBuilder,
+      $$ChallengeCheckInsTableUpdateCompanionBuilder,
+      (ChallengeCheckIn, $$ChallengeCheckInsTableReferences),
+      ChallengeCheckIn,
+      PrefetchHooks Function({bool challengeId})
     >;
 typedef $$ProgressPhotosTableCreateCompanionBuilder =
     ProgressPhotosCompanion Function({
@@ -14602,6 +15483,8 @@ class $AppDatabaseManager {
       $$BodyMetricsTableTableManager(_db, _db.bodyMetrics);
   $$ChallengesTableTableManager get challenges =>
       $$ChallengesTableTableManager(_db, _db.challenges);
+  $$ChallengeCheckInsTableTableManager get challengeCheckIns =>
+      $$ChallengeCheckInsTableTableManager(_db, _db.challengeCheckIns);
   $$ProgressPhotosTableTableManager get progressPhotos =>
       $$ProgressPhotosTableTableManager(_db, _db.progressPhotos);
   $$NutritionLogsTableTableManager get nutritionLogs =>

@@ -311,6 +311,43 @@ void main() {
     expect(find.text(firstName), findsOneWidget);
   });
 
+  testWidgets('weekly check-in is saved and shown in the journal', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('TRANSFORMATION JOURNAL'), findsNothing); // no challenge
+
+    await db
+        .into(db.challenges)
+        .insert(
+          ChallengesCompanion.insert(
+            name: '7-week',
+            startDate: DateTime(2026, 12, 14),
+            durationWeeks: 7,
+          ),
+        );
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Check in for week 1'));
+    await tester.tap(find.text('Check in for week 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+    await tester.enterText(
+      find.byType(TextField),
+      'Strong start, sleep better',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    final row = await db.select(db.challengeCheckIns).getSingle();
+    expect(row.weekNumber, 1);
+    expect(row.feeling, 4);
+    expect(row.notes, 'Strong start, sleep better');
+    expect(find.text('Week 1 check-in'), findsOneWidget);
+    expect(find.textContaining('Strong start'), findsOneWidget);
+  });
+
   testWidgets('build a plan, schedule today, and start it from Home', (
     tester,
   ) async {

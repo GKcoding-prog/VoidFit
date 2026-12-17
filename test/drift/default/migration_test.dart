@@ -104,4 +104,26 @@ void main() {
       await db.close();
     },
   );
+
+  test('v3 → v4 adds check-ins and keeps challenges', () async {
+    final schema = await verifier.schemaAt(3);
+    schema.rawDatabase.execute(
+      "INSERT INTO challenges (id, name, start_date, duration_weeks, is_active) "
+      "VALUES (1, '7-week', 0, 7, 1)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 4);
+    expect(await db.select(db.challenges).get(), hasLength(1));
+    await db
+        .into(db.challengeCheckIns)
+        .insert(
+          ChallengeCheckInsCompanion.insert(
+            challengeId: 1,
+            weekNumber: 1,
+            recordedAt: DateTime(2026),
+          ),
+        );
+    expect(await db.select(db.challengeCheckIns).get(), hasLength(1));
+    await db.close();
+  });
 }

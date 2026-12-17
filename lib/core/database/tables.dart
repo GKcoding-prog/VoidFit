@@ -253,6 +253,29 @@ class Goals extends Table {
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 }
 
+/// A weekly reflection during a challenge. One per challenge and week.
+@TableIndex(name: 'idx_checkins_challenge', columns: {#challengeId})
+class ChallengeCheckIns extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get challengeId =>
+      integer().references(Challenges, #id, onDelete: KeyAction.cascade)();
+
+  /// 1-based challenge week this check-in reflects on.
+  IntColumn get weekNumber =>
+      integer().check(weekNumber.isBiggerOrEqualValue(1))();
+  DateTimeColumn get recordedAt => dateTime()();
+
+  /// How the week felt, 1 (rough) to 5 (great). Optional.
+  IntColumn get feeling =>
+      integer().nullable().check(feeling.isBetweenValues(1, 5))();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {challengeId, weekNumber},
+  ];
+}
+
 class Achievements extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get achievementType => textEnum<AchievementType>().unique()();

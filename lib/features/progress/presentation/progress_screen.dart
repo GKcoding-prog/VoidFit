@@ -10,7 +10,9 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/stat_value.dart';
 import '../../../core/widgets/vf_card.dart';
 import '../../dashboard/presentation/widgets/weight_card.dart';
+import '../../transformation/presentation/journal_section.dart';
 import '../data/body_metrics_repository.dart';
+import 'goal_weight_card.dart';
 import 'measurements_section.dart';
 import 'photos/photo_gallery_section.dart';
 import 'weight_chart_card.dart';
@@ -30,6 +32,9 @@ class ProgressScreen extends ConsumerWidget {
           const WeightCard(),
           const SizedBox(height: Gap.md),
           const WeightChartCard(),
+          const SizedBox(height: Gap.md),
+          const GoalWeightCard(),
+          const JournalSection(),
           const MeasurementsSection(),
           const PhotoGallerySection(),
           const SectionHeader('Weigh-in history'),

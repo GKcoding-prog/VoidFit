@@ -49,3 +49,15 @@ ChallengeProgress challengeProgress({
     totalWeeks: weeks,
   );
 }
+
+/// First day (inclusive) of challenge [week] (1-based) for a challenge that
+/// starts on [start].
+DateTime challengeWeekStart(DateTime start, int week) =>
+    DateTime(start.year, start.month, start.day + 7 * (week - 1));
+
+/// Whether [date] falls inside challenge [week].
+bool isInChallengeWeek(DateTime start, int week, DateTime date) {
+  final from = challengeWeekStart(start, week);
+  final to = challengeWeekStart(start, week + 1);
+  return !date.isBefore(from) && date.isBefore(to);
+}
