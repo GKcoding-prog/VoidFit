@@ -35,10 +35,32 @@ enum Equipment {
   bench('Bench / box'),
   weights('Weights'),
   resistanceBand('Resistance band'),
-  other('Other');
+  other('Other'),
+  barbell('Barbell'),
+  dumbbell('Dumbbells'),
+  kettlebell('Kettlebell'),
+  cable('Cable machine'),
+  machine('Machine');
 
   const Equipment(this.label);
   final String label;
+
+  /// Needs a gym (loaded bars, dumbbells, cables, machines).
+  bool get isGym => switch (this) {
+    barbell || dumbbell || kettlebell || cable || machine || weights => true,
+    _ => false,
+  };
+}
+
+/// Broad split of the library used by the browser filter.
+enum ExerciseStyle {
+  bodyweight('Bodyweight'),
+  gym('Gym');
+
+  const ExerciseStyle(this.label);
+  final String label;
+
+  static ExerciseStyle of(Equipment e) => e.isGym ? gym : bodyweight;
 }
 
 enum ExerciseCategory {

@@ -5,6 +5,7 @@ import 'package:voidfit/core/constants/enums.dart';
 import 'package:voidfit/core/database/app_database.dart';
 import 'package:voidfit/core/database/seed/exercise_seed.dart';
 import 'package:voidfit/core/database/seed/exercise_seed_v3.dart';
+import 'package:voidfit/core/database/seed/exercise_seed_v5.dart';
 
 void main() {
   late AppDatabase db;
@@ -34,7 +35,11 @@ void main() {
       final exercises = await db.select(db.exercises).get();
       expect(
         exercises,
-        hasLength(exerciseSeeds.length + exerciseSeedsV3.length),
+        hasLength(
+          exerciseSeeds.length +
+              exerciseSeedsV3.length +
+              exerciseSeedsV5.length,
+        ),
       );
       expect(exercises.where((e) => e.isCustom), isEmpty);
     },

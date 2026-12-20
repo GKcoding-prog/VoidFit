@@ -6,6 +6,7 @@ import '../constants/enums.dart';
 import 'app_database.steps.dart';
 import 'seed/exercise_seed.dart';
 import 'seed/exercise_seed_v3.dart';
+import 'seed/exercise_seed_v5.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -43,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   static const int profileRowId = 1;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -54,12 +55,15 @@ class AppDatabase extends _$AppDatabase {
     // Each schema version gets an explicit, tested step (see drift_schemas/
     // and test/drift/). Never drop user data silently.
     onUpgrade: stepByStep(
+      from4To5: (m, schema) async {
+        await _addMissingBuiltIns(exerciseSeedsV5);
+      },
       from3To4: (m, schema) async {
         await m.createTable(schema.challengeCheckIns);
         await m.createIndex(schema.idxCheckinsChallenge);
       },
       from2To3: (m, schema) async {
-        await _addMissingV3Exercises();
+        await _addMissingBuiltIns(exerciseSeedsV3);
       },
       from1To2: (m, schema) async {
         await m.addColumn(schema.exercises, schema.exercises.isArchived);
@@ -131,7 +135,11 @@ class AppDatabase extends _$AppDatabase {
         );
       }
 
-      for (final seed in [...exerciseSeeds, ...exerciseSeedsV3]) {
+      for (final seed in [
+        ...exerciseSeeds,
+        ...exerciseSeedsV3,
+        ...exerciseSeedsV5,
+      ]) {
         await _insertSeed(seed, now);
       }
     });
@@ -160,16 +168,16 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  /// Adds the v3 built-in exercises that are not already in the library.
-  /// Names are compared case-insensitively, including archived and custom
-  /// exercises, so nothing the user created or removed is duplicated.
-  Future<void> _addMissingV3Exercises() async {
+  /// Adds the built-in [seeds] that are not already in the library. Names are
+  /// compared case-insensitively, including archived and custom exercises, so
+  /// nothing the user created or removed is duplicated.
+  Future<void> _addMissingBuiltIns(List<ExerciseSeed> seeds) async {
     final now = _clock();
     final existing = {
       for (final row in await customSelect('SELECT name FROM exercises').get())
         row.read<String>('name').toLowerCase(),
     };
-    for (final seed in exerciseSeedsV3) {
+    for (final seed in seeds) {
       if (existing.add(seed.name.toLowerCase())) {
         await _insertSeed(seed, now);
       }
