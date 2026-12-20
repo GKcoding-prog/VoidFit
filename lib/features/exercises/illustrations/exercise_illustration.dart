@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import 'body_painter.dart';
+import 'exercise_photos.dart';
 import 'figure.dart';
 import 'library.dart';
 import 'movement.dart';
@@ -26,7 +27,9 @@ class ExerciseIllustration extends StatefulWidget {
   /// Compact, static rendering for list tiles.
   final bool thumbnail;
 
-  static bool has(String exerciseName) => illustrationFor(exerciseName) != null;
+  static bool has(String exerciseName) =>
+      photoFolderFor(exerciseName) != null ||
+      illustrationFor(exerciseName) != null;
 
   @override
   State<ExerciseIllustration> createState() => _ExerciseIllustrationState();
@@ -57,13 +60,13 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
 
   void _sync() {
     final movement = illustrationFor(widget.exerciseName);
+    final photo = photoFolderFor(widget.exerciseName) != null;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final run =
         widget.animate &&
         !widget.thumbnail &&
         !reduceMotion &&
-        movement != null &&
-        !movement.isHold;
+        (photo || (movement != null && !movement.isHold));
     if (run && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
     } else if (!run) {
@@ -81,6 +84,8 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
 
   @override
   Widget build(BuildContext context) {
+    final folder = photoFolderFor(widget.exerciseName);
+    if (folder != null) return _photo(folder);
     final movement = illustrationFor(widget.exerciseName);
     if (movement == null) return const SizedBox.shrink();
     return Semantics(
@@ -95,6 +100,36 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
         ),
         size: Size.infinite,
       ),
+    );
+  }
+}
+
+extension on _ExerciseIllustrationState {
+  /// Real photos: the start frame, fading to the end frame and back.
+  Widget _photo(String folder) {
+    final width = widget.thumbnail ? 160 : 900;
+    Widget frame(int i) => Image.asset(
+      'assets/exercises/$folder/$i.jpg',
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      cacheWidth: width,
+      gaplessPlayback: true,
+      semanticLabel: i == 0 ? 'Photo of ${widget.exerciseName}' : null,
+      excludeFromSemantics: i != 0,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.thumbnail ? 6 : 12),
+      child: widget.thumbnail
+          ? frame(0)
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                frame(0),
+                FadeTransition(opacity: _curve, child: frame(1)),
+              ],
+            ),
     );
   }
 }
