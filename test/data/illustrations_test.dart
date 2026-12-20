@@ -7,6 +7,7 @@ import 'package:voidfit/core/database/seed/exercise_seed_v3.dart';
 import 'package:voidfit/core/database/seed/exercise_seed_v5.dart';
 import 'package:voidfit/features/exercises/illustrations/exercise_photos.dart';
 import 'package:voidfit/features/exercises/illustrations/figure.dart';
+import 'package:voidfit/features/exercises/illustrations/kit_illustrations.dart';
 import 'package:voidfit/features/exercises/illustrations/library.dart';
 import 'package:voidfit/features/exercises/presentation/exercise_detail_screen.dart';
 
@@ -67,6 +68,18 @@ void main() {
         );
       }
     }
+  });
+
+  test('every illustration-kit mapping is a built-in with real frames', () {
+    final names = {for (final s in seeds) s.name.toLowerCase()};
+    for (final e in kitSlugs.entries) {
+      expect(names, contains(e.key));
+      final kit = kitExerciseFor(e.key);
+      expect(kit, isNotNull, reason: e.value);
+      expect(kit!.frames, hasLength(3), reason: e.value);
+    }
+    // Most of the library uses the kit's drawings.
+    expect(kitSlugs.length, greaterThanOrEqualTo(100));
   });
 
   test('library mixes bodyweight and gym exercises', () {
