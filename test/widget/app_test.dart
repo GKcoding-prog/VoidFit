@@ -272,6 +272,33 @@ void main() {
     expect(find.text('Pull-up'), findsNothing);
   });
 
+  testWidgets('gym filter and an illustrated how-to on the detail screen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Train'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exercise library'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Gym'));
+    await tester.pumpAndSettle();
+    expect(find.text('Barbell bench press'), findsOneWidget);
+    expect(find.text('Pull-up'), findsNothing);
+
+    await tester.tap(find.text('Barbell bench press'));
+    // The illustration loops, so pump frames instead of settling.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('exercise-illustration')), findsOneWidget);
+    expect(find.text('HOW TO PERFORM'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.textContaining('Lie on the bench with your eyes under the bar'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('plan Monday as chest day, customise it, and it is remembered', (
     tester,
   ) async {

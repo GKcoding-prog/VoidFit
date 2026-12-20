@@ -8,16 +8,21 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/vf_card.dart';
 import '../data/exercise_repository.dart';
+import '../illustrations/exercise_illustration.dart';
 
 /// Pure filter used by the browser.
 List<ExerciseDetails> filterExercises(
   List<ExerciseDetails> all, {
   String query = '',
   MuscleGroup? muscle,
+  ExerciseStyle? style,
 }) {
   final q = query.trim().toLowerCase();
   return all.where((d) {
     if (muscle != null && !d.allMuscles.contains(muscle)) return false;
+    if (style != null && ExerciseStyle.of(d.exercise.equipment) != style) {
+      return false;
+    }
     if (q.isEmpty) return true;
     return d.exercise.name.toLowerCase().contains(q);
   }).toList();
@@ -46,6 +51,7 @@ class ExerciseBrowser extends ConsumerStatefulWidget {
 class _ExerciseBrowserState extends ConsumerState<ExerciseBrowser> {
   String _query = '';
   MuscleGroup? _muscle;
+  ExerciseStyle? _style;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +59,12 @@ class _ExerciseBrowserState extends ConsumerState<ExerciseBrowser> {
     return AsyncValueView(
       value: ref.watch(exerciseLibraryProvider),
       data: (all) {
-        final filtered = filterExercises(all, query: _query, muscle: _muscle);
+        final filtered = filterExercises(
+          all,
+          query: _query,
+          muscle: _muscle,
+          style: _style,
+        );
         return CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
@@ -71,6 +82,30 @@ class _ExerciseBrowserState extends ConsumerState<ExerciseBrowser> {
                     prefixIcon: Icon(Icons.search),
                   ),
                   onChanged: (v) => setState(() => _query = v),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 48,
+                child: ListView(
+                  key: const Key('style-filter'),
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+                  children: [
+                    _MuscleChip(
+                      label: 'All types',
+                      selected: _style == null,
+                      onTap: () => setState(() => _style = null),
+                    ),
+                    for (final st in ExerciseStyle.values)
+                      _MuscleChip(
+                        label: st.label,
+                        selected: _style == st,
+                        onTap: () =>
+                            setState(() => _style = _style == st ? null : st),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -120,7 +155,7 @@ class _ExerciseBrowserState extends ConsumerState<ExerciseBrowser> {
                     icon: Icons.search_off,
                     title: 'No matching exercises',
                     message:
-                        'Try a different search or muscle filter, or '
+                        'Try a different search or filter, or '
                         'create a custom exercise.',
                   ),
                 ),
@@ -192,6 +227,17 @@ class _ExerciseTile extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
+          if (ExerciseIllustration.has(e.name)) ...[
+            SizedBox(
+              width: 48,
+              height: 40,
+              child: ExerciseIllustration(
+                exerciseName: e.name,
+                thumbnail: true,
+              ),
+            ),
+            const SizedBox(width: Gap.md),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

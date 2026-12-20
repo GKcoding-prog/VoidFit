@@ -15,9 +15,16 @@ import '../../workouts/domain/personal_records.dart';
 import '../../workouts/presentation/active/set_row.dart' show describeSet;
 import '../../workouts/presentation/records_format.dart';
 import '../data/exercise_repository.dart';
+import '../illustrations/exercise_illustration.dart';
 import 'exercise_form_screen.dart';
 
 enum _Action { edit, remove, restore }
+
+/// Splits free-text instructions into one step per sentence.
+List<String> instructionSteps(String instructions) => [
+  for (final s in instructions.trim().split(RegExp(r'(?<=[.!?])\s+')))
+    if (s.trim().isNotEmpty) s.trim(),
+];
 
 class ExerciseDetailScreen extends ConsumerWidget {
   const ExerciseDetailScreen({super.key, required this.exerciseId});
@@ -112,6 +119,20 @@ class ExerciseDetailScreen extends ConsumerWidget {
                     style: text.bodySmall!.copyWith(color: AppColors.warning),
                   ),
                 ),
+              if (ExerciseIllustration.has(e.name))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Gap.lg),
+                  child: VfCard(
+                    padding: const EdgeInsets.all(Gap.md),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 10,
+                      child: ExerciseIllustration(
+                        key: const Key('exercise-illustration'),
+                        exerciseName: e.name,
+                      ),
+                    ),
+                  ),
+                ),
               Wrap(
                 spacing: Gap.sm,
                 runSpacing: Gap.sm,
@@ -132,12 +153,36 @@ class ExerciseDetailScreen extends ConsumerWidget {
               ),
               if (e.instructions.isNotEmpty) ...[
                 const SectionHeader('How to perform'),
-                Text(
+                for (final (i, step) in instructionSteps(
                   e.instructions,
-                  style: text.bodyMedium!.copyWith(
-                    color: AppColors.textSecondary,
+                ).indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Gap.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: AppColors.accentMuted,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text('${i + 1}', style: text.labelSmall),
+                        ),
+                        const SizedBox(width: Gap.md),
+                        Expanded(
+                          child: Text(
+                            step,
+                            style: text.bodyMedium!.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
               ],
               _HistorySection(
                 exerciseId: e.id,
