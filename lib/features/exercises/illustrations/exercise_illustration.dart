@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
+import 'body_painter.dart';
 import 'figure.dart';
 import 'library.dart';
 import 'movement.dart';
@@ -13,9 +14,13 @@ class ExerciseIllustration extends StatefulWidget {
     required this.exerciseName,
     this.animate = true,
     this.thumbnail = false,
+    this.muscles = MuscleMap.empty,
   });
 
   final String exerciseName;
+
+  /// Muscles to highlight on the body.
+  final MuscleMap muscles;
   final bool animate;
 
   /// Compact, static rendering for list tiles.
@@ -86,6 +91,7 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
           movement,
           progress: _curve,
           thin: widget.thumbnail,
+          muscles: widget.muscles,
         ),
         size: Size.infinite,
       ),
@@ -98,21 +104,19 @@ class IllustrationPainter extends CustomPainter {
     this.movement, {
     required this.progress,
     this.thin = false,
-    this.figure = AppColors.textPrimary,
-    this.farFigure = AppColors.textTertiary,
+    this.muscles = MuscleMap.empty,
     this.scenery = AppColors.textTertiary,
-    this.load = AppColors.accent,
+    this.load = const Color(0xFFC9CBD3),
   }) : super(repaint: progress);
 
   final Movement movement;
   final Animation<double> progress;
   final bool thin;
-  final Color figure;
-  final Color farFigure;
+  final MuscleMap muscles;
   final Color scenery;
   final Color load;
 
-  static const _limb = 5.0;
+  static const _body = BodyPainter();
 
   /// World-space box covering every frame and fixed prop.
   Rect _bounds() {
@@ -242,26 +246,7 @@ class IllustrationPainter extends CustomPainter {
       }
     }
 
-    void bone(Offset a, Offset b, Paint p) => canvas.drawLine(a, b, p);
-
-    // Far limbs behind the body.
-    final far = stroke(farFigure, _limb);
-    bone(s[Joint.hip], s[Joint.kneeFar], far);
-    bone(s[Joint.kneeFar], s[Joint.ankleFar], far);
-    bone(s[Joint.ankleFar], s[Joint.toeFar], stroke(farFigure, _limb * 0.8));
-    bone(s[Joint.shoulder], s[Joint.elbowFar], far);
-    bone(s[Joint.elbowFar], s[Joint.handFar], far);
-
-    // Body and near limbs.
-    final near = stroke(figure, _limb);
-    final neckBase = s[Joint.shoulder];
-    bone(s[Joint.hip], neckBase, stroke(figure, _limb * 1.35));
-    canvas.drawCircle(s[Joint.head], Bone.headRadius, Paint()..color = figure);
-    bone(s[Joint.hip], s[Joint.kneeNear], near);
-    bone(s[Joint.kneeNear], s[Joint.ankleNear], near);
-    bone(s[Joint.ankleNear], s[Joint.toeNear], stroke(figure, _limb * 0.8));
-    bone(s[Joint.shoulder], s[Joint.elbowNear], near);
-    bone(s[Joint.elbowNear], s[Joint.handNear], near);
+    _body.paint(canvas, s, muscles);
 
     // Moving equipment in front.
     final loadFill = Paint()..color = load;
@@ -271,9 +256,15 @@ class IllustrationPainter extends CustomPainter {
           final c = _heldAt(p, s);
           switch (p.load) {
             case Load.barbell:
+              // See-through so the arms and muscles behind it stay visible.
               canvas
-                ..drawCircle(c, 9, loadFill)
-                ..drawCircle(c, 2, Paint()..color = AppColors.background);
+                ..drawCircle(
+                  c,
+                  9,
+                  Paint()..color = load.withValues(alpha: 0.55),
+                )
+                ..drawCircle(c, 9, stroke(load, 1.2))
+                ..drawCircle(c, 1.6, Paint()..color = load);
             case Load.dumbbell:
               canvas.drawRRect(
                 RRect.fromRectAndRadius(
@@ -316,5 +307,5 @@ class IllustrationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(IllustrationPainter old) =>
-      old.movement != movement || old.thin != thin;
+      old.movement != movement || old.thin != thin || old.muscles != muscles;
 }

@@ -15,6 +15,7 @@ import '../../workouts/domain/personal_records.dart';
 import '../../workouts/presentation/active/set_row.dart' show describeSet;
 import '../../workouts/presentation/records_format.dart';
 import '../data/exercise_repository.dart';
+import '../illustrations/body_painter.dart' show MuscleMap;
 import '../illustrations/exercise_illustration.dart';
 import 'exercise_form_screen.dart';
 
@@ -129,8 +130,26 @@ class ExerciseDetailScreen extends ConsumerWidget {
                       child: ExerciseIllustration(
                         key: const Key('exercise-illustration'),
                         exerciseName: e.name,
+                        muscles: MuscleMap(
+                          primary: {e.primaryMuscle},
+                          secondary: d.secondaryMuscles.toSet(),
+                        ),
                       ),
                     ),
+                  ),
+                ),
+              if (ExerciseIllustration.has(e.name))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Gap.md),
+                  child: Row(
+                    children: [
+                      _LegendDot(AppColors.accent, 'Primary'),
+                      const SizedBox(width: Gap.lg),
+                      _LegendDot(
+                        AppColors.accent.withValues(alpha: 0.5),
+                        'Secondary',
+                      ),
+                    ],
                   ),
                 ),
               Wrap(
@@ -336,6 +355,32 @@ class _Tag extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium!
             .copyWith(color: accent ? AppColors.textPrimary : null),
       ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot(this.color, this.label);
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: Gap.xs),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: AppColors.textSecondary),
+        ),
+      ],
     );
   }
 }

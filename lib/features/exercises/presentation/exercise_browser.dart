@@ -8,6 +8,7 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/vf_card.dart';
 import '../data/exercise_repository.dart';
+import '../illustrations/body_painter.dart' show MuscleMap;
 import '../illustrations/exercise_illustration.dart';
 
 /// Pure filter used by the browser.
@@ -234,6 +235,10 @@ class _ExerciseTile extends StatelessWidget {
               child: ExerciseIllustration(
                 exerciseName: e.name,
                 thumbnail: true,
+                muscles: MuscleMap(
+                  primary: {e.primaryMuscle},
+                  secondary: details.secondaryMuscles.toSet(),
+                ),
               ),
             ),
             const SizedBox(width: Gap.md),
