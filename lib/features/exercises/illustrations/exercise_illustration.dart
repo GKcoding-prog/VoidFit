@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:workout_flutter_guide/workout_flutter_guide.dart'
+    show ExerciseAnimation, ExerciseFrameImage;
 
 import '../../../app/theme/app_colors.dart';
 import 'exercise_photos.dart';
 import 'figure3d.dart';
+import 'kit_illustrations.dart';
 import 'library.dart';
 import 'muscle_map.dart';
 
-/// How an exercise is shown: a real photo when we have one, otherwise a 3D
-/// model you can drag to turn. Renders nothing for exercises without either
-/// (e.g. custom ones).
+/// Which kind of picture an exercise gets.
+enum IllustrationKind { kit, photo, figure, none }
+
+/// How an exercise is shown: the illustration kit's animated drawing when it
+/// has the exercise, else a real photo, else a 3D model you can drag to turn.
+/// Renders nothing for exercises without any (e.g. custom ones).
 class ExerciseIllustration extends StatefulWidget {
   const ExerciseIllustration({
     super.key,
@@ -28,8 +34,14 @@ class ExerciseIllustration extends StatefulWidget {
   final MuscleMap muscles;
 
   static bool has(String exerciseName) =>
-      photoFolderFor(exerciseName) != null ||
-      illustrationFor(exerciseName) != null;
+      kindOf(exerciseName) != IllustrationKind.none;
+
+  static IllustrationKind kindOf(String exerciseName) {
+    if (kitExerciseFor(exerciseName) != null) return IllustrationKind.kit;
+    if (photoFolderFor(exerciseName) != null) return IllustrationKind.photo;
+    if (illustrationFor(exerciseName) != null) return IllustrationKind.figure;
+    return IllustrationKind.none;
+  }
 
   @override
   State<ExerciseIllustration> createState() => _ExerciseIllustrationState();
@@ -86,10 +98,16 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
 
   void _sync() {
     final movement = illustrationFor(widget.exerciseName);
-    final photo = photoFolderFor(widget.exerciseName) != null;
+    final kind = ExerciseIllustration.kindOf(widget.exerciseName);
+    final photo = kind != IllustrationKind.figure;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final live = widget.animate && !widget.thumbnail && !reduceMotion;
-    final run = live && (photo || (movement != null && !movement.isHold));
+    final run =
+        live &&
+        (kind == IllustrationKind.photo ||
+            (kind == IllustrationKind.figure &&
+                movement != null &&
+                !movement.isHold));
     if (run && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
     } else if (!run) {
@@ -118,6 +136,26 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
 
   @override
   Widget build(BuildContext context) {
+    final kit = kitExerciseFor(widget.exerciseName);
+    if (kit != null) {
+      final label = 'Illustration of ${widget.exerciseName}';
+      // Frame 2 is the mid-movement pose; it reads best as a still.
+      if (widget.thumbnail) {
+        return ExerciseFrameImage(
+          exercise: kit,
+          frame: 2,
+          color: AppColors.textPrimary,
+          semanticLabel: label,
+        );
+      }
+      return ExerciseAnimation(
+        exercise: kit,
+        playing: widget.animate,
+        frameDuration: const Duration(milliseconds: 400),
+        color: AppColors.textPrimary,
+        semanticLabel: label,
+      );
+    }
     final folder = photoFolderFor(widget.exerciseName);
     if (folder != null) return _photo(folder);
     final movement = illustrationFor(widget.exerciseName);

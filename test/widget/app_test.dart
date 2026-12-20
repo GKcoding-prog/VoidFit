@@ -291,6 +291,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('exercise-illustration')), findsOneWidget);
+    expect(find.byKey(const Key('illustration-credit')), findsOneWidget);
     expect(find.text('HOW TO PERFORM'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(

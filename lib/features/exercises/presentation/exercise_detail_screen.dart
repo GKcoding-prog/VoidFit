@@ -16,7 +16,6 @@ import '../../workouts/presentation/active/set_row.dart' show describeSet;
 import '../../workouts/presentation/records_format.dart';
 import '../data/exercise_repository.dart';
 import '../illustrations/exercise_illustration.dart';
-import '../illustrations/exercise_photos.dart' show photoFolderFor;
 import '../illustrations/muscle_map.dart';
 import 'exercise_form_screen.dart';
 
@@ -139,8 +138,28 @@ class ExerciseDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-              if (photoFolderFor(e.name) == null &&
-                  ExerciseIllustration.has(e.name))
+              if (ExerciseIllustration.kindOf(e.name) == IllustrationKind.kit)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Gap.md),
+                  child: GestureDetector(
+                    key: const Key('illustration-credit'),
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'VOIDFIT',
+                    ),
+                    child: Text(
+                      'Illustration: Bryl Lim / Everkinetic · '
+                      'CC BY-SA 4.0',
+                      style: text.bodySmall!.copyWith(
+                        color: AppColors.textTertiary,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.textTertiary,
+                      ),
+                    ),
+                  ),
+                ),
+              if (ExerciseIllustration.kindOf(e.name) ==
+                  IllustrationKind.figure)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Gap.md),
                   child: Row(
