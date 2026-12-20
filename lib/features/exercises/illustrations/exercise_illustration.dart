@@ -3,17 +3,16 @@ import 'package:workout_flutter_guide/workout_flutter_guide.dart'
     show ExerciseAnimation, ExerciseFrameImage;
 
 import '../../../app/theme/app_colors.dart';
-import 'exercise_photos.dart';
 import 'figure3d.dart';
 import 'kit_illustrations.dart';
 import 'library.dart';
 import 'muscle_map.dart';
 
 /// Which kind of picture an exercise gets.
-enum IllustrationKind { kit, photo, figure, none }
+enum IllustrationKind { kit, figure, none }
 
 /// How an exercise is shown: the illustration kit's animated drawing when it
-/// has the exercise, else a real photo, else a 3D model you can drag to turn.
+/// has the exercise, else a 3D model you can drag to turn.
 /// Renders nothing for exercises without any (e.g. custom ones).
 class ExerciseIllustration extends StatefulWidget {
   const ExerciseIllustration({
@@ -38,7 +37,6 @@ class ExerciseIllustration extends StatefulWidget {
 
   static IllustrationKind kindOf(String exerciseName) {
     if (kitExerciseFor(exerciseName) != null) return IllustrationKind.kit;
-    if (photoFolderFor(exerciseName) != null) return IllustrationKind.photo;
     if (illustrationFor(exerciseName) != null) return IllustrationKind.figure;
     return IllustrationKind.none;
   }
@@ -99,15 +97,10 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
   void _sync() {
     final movement = illustrationFor(widget.exerciseName);
     final kind = ExerciseIllustration.kindOf(widget.exerciseName);
-    final photo = kind != IllustrationKind.figure;
+    final figure = kind == IllustrationKind.figure;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final live = widget.animate && !widget.thumbnail && !reduceMotion;
-    final run =
-        live &&
-        (kind == IllustrationKind.photo ||
-            (kind == IllustrationKind.figure &&
-                movement != null &&
-                !movement.isHold));
+    final run = live && figure && movement != null && !movement.isHold;
     if (run && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
     } else if (!run) {
@@ -115,9 +108,9 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
         ..stop()
         ..value = 1;
     }
-    if (live && !photo && !_sway.isAnimating) {
+    if (live && figure && !_sway.isAnimating) {
       _sway.repeat();
-    } else if (!live || photo) {
+    } else if (!live || !figure) {
       _sway
         ..stop()
         ..value = 0;
@@ -156,8 +149,6 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
         semanticLabel: label,
       );
     }
-    final folder = photoFolderFor(widget.exerciseName);
-    if (folder != null) return _photo(folder);
     final movement = illustrationFor(widget.exerciseName);
     if (movement == null) return const SizedBox.shrink();
     final canvas = CustomPaint(
@@ -193,34 +184,6 @@ class _ExerciseIllustrationState extends State<ExerciseIllustration>
                   ),
                 ],
               ),
-            ),
-    );
-  }
-
-  /// Real photos: the start frame, fading to the end frame and back.
-  Widget _photo(String folder) {
-    final width = widget.thumbnail ? 160 : 900;
-    Widget frame(int i) => Image.asset(
-      'assets/exercises/$folder/$i.jpg',
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      cacheWidth: width,
-      gaplessPlayback: true,
-      semanticLabel: i == 0 ? 'Photo of ${widget.exerciseName}' : null,
-      excludeFromSemantics: i != 0,
-      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(widget.thumbnail ? 6 : 12),
-      child: widget.thumbnail
-          ? frame(0)
-          : Stack(
-              fit: StackFit.expand,
-              children: [
-                frame(0),
-                FadeTransition(opacity: _curve, child: frame(1)),
-              ],
             ),
     );
   }

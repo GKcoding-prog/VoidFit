@@ -1,11 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voidfit/core/constants/enums.dart';
 import 'package:voidfit/core/database/seed/exercise_seed.dart';
 import 'package:voidfit/core/database/seed/exercise_seed_v3.dart';
 import 'package:voidfit/core/database/seed/exercise_seed_v5.dart';
-import 'package:voidfit/features/exercises/illustrations/exercise_photos.dart';
 import 'package:voidfit/features/exercises/illustrations/figure.dart';
 import 'package:voidfit/features/exercises/illustrations/kit_illustrations.dart';
 import 'package:voidfit/features/exercises/illustrations/library.dart';
@@ -51,20 +48,6 @@ void main() {
           (s[Joint.ankleNear] - s[Joint.kneeNear]).distance,
           closeTo(Bone.shin, 0.01),
           reason: '$name @ $t',
-        );
-      }
-    }
-  });
-
-  test('every photo mapping points at both frames and a built-in', () {
-    final names = {for (final s in seeds) s.name.toLowerCase()};
-    for (final e in exercisePhotos.entries) {
-      expect(names, contains(e.key));
-      for (final i in [0, 1]) {
-        expect(
-          File('assets/exercises/${e.value}/$i.jpg').existsSync(),
-          isTrue,
-          reason: '${e.key} frame $i',
         );
       }
     }
