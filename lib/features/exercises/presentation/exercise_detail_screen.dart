@@ -15,9 +15,9 @@ import '../../workouts/domain/personal_records.dart';
 import '../../workouts/presentation/active/set_row.dart' show describeSet;
 import '../../workouts/presentation/records_format.dart';
 import '../data/exercise_repository.dart';
-import '../illustrations/body_painter.dart' show MuscleMap;
 import '../illustrations/exercise_illustration.dart';
 import '../illustrations/exercise_photos.dart' show photoFolderFor;
+import '../illustrations/muscle_map.dart';
 import 'exercise_form_screen.dart';
 
 enum _Action { edit, remove, restore }

@@ -8,8 +8,8 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/vf_card.dart';
 import '../data/exercise_repository.dart';
-import '../illustrations/body_painter.dart' show MuscleMap;
 import '../illustrations/exercise_illustration.dart';
+import '../illustrations/muscle_map.dart';
 
 /// Pure filter used by the browser.
 List<ExerciseDetails> filterExercises(
